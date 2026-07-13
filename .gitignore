@@ -1,0 +1,6 @@
+.DS_Store
+.superpowers/
+tmp/
+node_modules/
+.next/
+dist/
