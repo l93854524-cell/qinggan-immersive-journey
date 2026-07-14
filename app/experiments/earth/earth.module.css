@@ -1,0 +1,30 @@
+.page {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 15%, rgb(198 238 255 / 0.58), transparent 31%),
+    radial-gradient(circle at 76% 72%, rgb(36 178 255 / 0.34), transparent 38%),
+    linear-gradient(135deg, #0e8ee8 0%, #087dd8 45%, #0758b2 100%);
+}
+
+.loading {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  color: rgb(236 249 255 / 0.72);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

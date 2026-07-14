@@ -4,3 +4,8 @@ tmp/
 node_modules/
 .next/
 dist/
+.playwright-cli/
+test-results/
+playwright-report/
+output/
+*.tsbuildinfo
