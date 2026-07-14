@@ -1,0 +1,76 @@
+"use client";
+
+import { useTexture } from "@react-three/drei";
+import { useMemo } from "react";
+import * as THREE from "three";
+import { earthConfig } from "./earthConfig";
+import { earthFragmentShader, earthVertexShader } from "./shaders";
+import type { EarthTuning } from "./types";
+
+interface EarthGlobeProps {
+  segments: number;
+  tuning: EarthTuning;
+}
+
+export function EarthGlobe({ segments, tuning }: EarthGlobeProps) {
+  const [sourceDayMap, sourceNightMap, sourceNormalMap] = useTexture([
+    "/textures/earth/earth-day.webp",
+    "/textures/earth/earth-night.webp",
+    "/textures/earth/earth-normal.webp",
+  ]);
+
+  const [dayMap, nightMap, normalMap] = useMemo(() => {
+    const day = sourceDayMap.clone();
+    const night = sourceNightMap.clone();
+    const normal = sourceNormalMap.clone();
+
+    day.colorSpace = THREE.SRGBColorSpace;
+    night.colorSpace = THREE.SRGBColorSpace;
+    normal.colorSpace = THREE.NoColorSpace;
+    for (const texture of [day, night, normal]) {
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.anisotropy = 4;
+      texture.needsUpdate = true;
+    }
+
+    return [day, night, normal];
+  }, [sourceDayMap, sourceNightMap, sourceNormalMap]);
+
+  const uniforms = useMemo(
+    () => ({
+      dayMap: { value: dayMap },
+      nightMap: { value: nightMap },
+      normalMap: { value: normalMap },
+      keyDirection: { value: new THREE.Vector3(-0.65, 0.48, 0.7).normalize() },
+      greenColor: { value: new THREE.Color(earthConfig.globe.greenHighlight) },
+      greenIntensity: { value: tuning.greenHighlightIntensity },
+      nightIntensity: { value: tuning.nightLightIntensity },
+      ambientIntensity: { value: tuning.ambientIntensity },
+    }),
+    [
+      dayMap,
+      nightMap,
+      normalMap,
+      tuning.ambientIntensity,
+      tuning.greenHighlightIntensity,
+      tuning.nightLightIntensity,
+    ],
+  );
+
+  return (
+    <group
+      position={tuning.earthPosition}
+      rotation={[earthConfig.globe.axialTilt, earthConfig.globe.asiaRotation, 0]}
+    >
+      <mesh castShadow receiveShadow>
+        <sphereGeometry args={[earthConfig.globe.radius, segments, segments]} />
+        <shaderMaterial
+          uniforms={uniforms}
+          vertexShader={earthVertexShader}
+          fragmentShader={earthFragmentShader}
+          toneMapped
+        />
+      </mesh>
+    </group>
+  );
+}
