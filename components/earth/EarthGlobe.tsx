@@ -46,6 +46,10 @@ export function EarthGlobe({ segments, tuning }: EarthGlobeProps) {
       greenIntensity: { value: tuning.greenHighlightIntensity },
       nightIntensity: { value: tuning.nightLightIntensity },
       ambientIntensity: { value: tuning.ambientIntensity },
+      oceanLift: { value: tuning.oceanLift },
+      twilightSoftness: { value: tuning.twilightSoftness },
+      polarSuppression: { value: earthConfig.globe.polarSuppression },
+      desertSuppression: { value: earthConfig.globe.desertSuppression },
     }),
     [
       dayMap,
@@ -54,6 +58,8 @@ export function EarthGlobe({ segments, tuning }: EarthGlobeProps) {
       tuning.ambientIntensity,
       tuning.greenHighlightIntensity,
       tuning.nightLightIntensity,
+      tuning.oceanLift,
+      tuning.twilightSoftness,
     ],
   );
 

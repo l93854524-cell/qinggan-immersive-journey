@@ -7,7 +7,9 @@ import { Suspense } from "react";
 import * as THREE from "three";
 import type { EarthPerformanceProfile } from "./performance.js";
 import { Atmosphere } from "./Atmosphere";
+import { CinematicEntrance } from "./CinematicEntrance";
 import { CloudLayer } from "./CloudLayer";
+import { CosmicBackdrop } from "./CosmicBackdrop";
 import { EarthControls } from "./EarthControls";
 import { EarthGlobe } from "./EarthGlobe";
 import { earthConfig } from "./earthConfig";
@@ -22,6 +24,7 @@ interface EarthSceneProps {
 function SceneContent({ performance, reducedMotion, tuning }: EarthSceneProps) {
   return (
     <>
+      <CosmicBackdrop performance={performance} reducedMotion={reducedMotion} />
       <ambientLight intensity={tuning.ambientIntensity} />
       <directionalLight
         color={tuning.keyLightColor}
@@ -34,13 +37,15 @@ function SceneContent({ performance, reducedMotion, tuning }: EarthSceneProps) {
         position={earthConfig.lights.rimPosition}
       />
 
-      <EarthGlobe segments={performance.segments} tuning={tuning} />
-      <CloudLayer
-        reducedMotion={reducedMotion}
-        segments={performance.segments}
-        tuning={tuning}
-      />
-      <Atmosphere segments={performance.segments} tuning={tuning} />
+      <CinematicEntrance reducedMotion={reducedMotion}>
+        <EarthGlobe segments={performance.segments} tuning={tuning} />
+        <CloudLayer
+          reducedMotion={reducedMotion}
+          segments={performance.segments}
+          tuning={tuning}
+        />
+        <Atmosphere segments={performance.segments} tuning={tuning} />
+      </CinematicEntrance>
       <EarthControls autoRotateSpeed={tuning.autoRotateSpeed} reducedMotion={reducedMotion} />
 
       {performance.bloom && tuning.bloomIntensity > 0 ? (
@@ -71,11 +76,11 @@ export function EarthScene(props: EarthSceneProps) {
         position: [0, 0, tuning.cameraDistance],
       }}
       gl={{
-        alpha: true,
+        alpha: false,
         antialias: performance.tier !== "low",
         powerPreference: performance.tier === "low" ? "low-power" : "high-performance",
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.05,
+        toneMappingExposure: 1.08,
       }}
       shadows={false}
     >

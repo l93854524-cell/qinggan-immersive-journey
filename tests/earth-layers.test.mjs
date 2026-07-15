@@ -2,14 +2,39 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-test("EarthScene composes globe, clouds, atmosphere, and controls", async () => {
+test("EarthScene composes the cinematic Earth layers", async () => {
   const source = await readFile(
     new URL("../components/earth/EarthScene.tsx", import.meta.url),
     "utf8",
   );
 
-  for (const layer of ["EarthGlobe", "CloudLayer", "Atmosphere", "EarthControls"]) {
+  for (const layer of [
+    "CosmicBackdrop",
+    "CinematicEntrance",
+    "EarthGlobe",
+    "CloudLayer",
+    "Atmosphere",
+    "EarthControls",
+  ]) {
     assert.match(source, new RegExp(`<${layer}`));
+  }
+});
+
+test("surface and atmosphere shaders expose cinematic art-direction controls", async () => {
+  const shader = await readFile(
+    new URL("../components/earth/shaders.ts", import.meta.url),
+    "utf8",
+  );
+
+  for (const uniform of [
+    "oceanLift",
+    "twilightSoftness",
+    "polarSuppression",
+    "desertSuppression",
+    "lightDirection",
+    "backlightBias",
+  ]) {
+    assert.match(shader, new RegExp(`uniform .*${uniform}`));
   }
 });
 

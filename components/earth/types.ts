@@ -6,8 +6,11 @@ export interface EarthTuning {
   keyLightIntensity: number;
   greenHighlightIntensity: number;
   nightLightIntensity: number;
+  oceanLift: number;
+  twilightSoftness: number;
   atmosphereColor: string;
   atmosphereIntensity: number;
+  backlightBias: number;
   bloomIntensity: number;
   earthPosition: [number, number, number];
   cameraDistance: number;

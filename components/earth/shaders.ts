@@ -21,6 +21,10 @@ export const earthFragmentShader = /* glsl */ `
   uniform float greenIntensity;
   uniform float nightIntensity;
   uniform float ambientIntensity;
+  uniform float oceanLift;
+  uniform float twilightSoftness;
+  uniform float polarSuppression;
+  uniform float desertSuppression;
 
   varying vec2 vUv;
   varying vec3 vNormal;
@@ -32,19 +36,32 @@ export const earthFragmentShader = /* glsl */ `
     vec3 normalDetail = texture2D(normalMap, vUv).rgb * 2.0 - 1.0;
     vec3 normal = normalize(vNormal + normalDetail * 0.075);
     float light = dot(normal, normalize(keyDirection));
-    float daylight = smoothstep(-0.18, 0.34, light);
-    float diffuse = ambientIntensity + max(light, 0.0) * 0.86;
+    float daylight = smoothstep(-twilightSoftness, 0.38, light);
+    float diffuse = ambientIntensity + max(light, 0.0) * 0.72;
+
+    float oceanSignal = smoothstep(0.025, 0.14, dayColor.b - dayColor.r * 0.55);
+    float polarSignal = smoothstep(0.58, 0.92, min(dayColor.r, min(dayColor.g, dayColor.b)));
+    float desertSignal = smoothstep(0.08, 0.3, dayColor.r - dayColor.b) *
+      smoothstep(0.28, 0.68, dayColor.g);
+    vec3 oceanTint = mix(vec3(0.0, 0.018, 0.065), vec3(0.0, 0.045, 0.11), daylight);
+    dayColor += oceanTint * oceanSignal * oceanLift;
+    dayColor = mix(dayColor, dayColor * vec3(0.75, 0.82, 0.9), polarSignal * polarSuppression);
+    dayColor = mix(dayColor, dayColor * vec3(0.58, 0.9, 0.75) + vec3(0.01, 0.045, 0.025), desertSignal * desertSuppression);
 
     float landSignal = smoothstep(0.01, 0.13, dayColor.g - dayColor.b * 0.72);
+    dayColor = mix(dayColor, dayColor * vec3(0.76, 1.08, 0.84), landSignal * 0.2);
     float asiaLongitude = smoothstep(0.43, 0.52, vUv.x) * (1.0 - smoothstep(0.78, 0.88, vUv.x));
     float asiaLatitude = smoothstep(0.26, 0.38, vUv.y) * (1.0 - smoothstep(0.72, 0.84, vUv.y));
     float asiaMask = landSignal * asiaLongitude * asiaLatitude;
-    vec3 highlightedDay = mix(dayColor, dayColor * 0.72 + greenColor * 0.5, asiaMask * greenIntensity);
+    vec3 highlightedDay = mix(dayColor, dayColor * 0.68 + greenColor * 0.58, asiaMask * greenIntensity);
 
-    float citySignal = smoothstep(0.28, 0.82, max(nightColor.r, max(nightColor.g, nightColor.b)));
+    float citySignal = smoothstep(0.08, 0.46, max(nightColor.r, max(nightColor.g, nightColor.b)));
     float duskBand = 1.0 - smoothstep(0.18, 0.72, daylight);
-    vec3 cities = nightColor * citySignal * duskBand * nightIntensity;
-    vec3 surface = highlightedDay * diffuse * mix(0.28, 1.0, daylight) + cities;
+    vec3 warmCities = nightColor * vec3(1.52, 0.94, 0.38);
+    vec3 cities = warmCities * citySignal * duskBand * nightIntensity;
+    vec3 nightBlue = mix(vec3(0.008, 0.035, 0.11), highlightedDay * vec3(0.14, 0.26, 0.48), 0.52);
+    vec3 litDay = highlightedDay * diffuse;
+    vec3 surface = mix(nightBlue, litDay, daylight) + cities;
 
     float viewFresnel = pow(1.0 - max(dot(normalize(vNormal), normalize(vViewPosition)), 0.0), 3.2);
     surface += vec3(0.04, 0.12, 0.25) * viewFresnel * 0.22;
@@ -71,15 +88,24 @@ export const atmosphereFragmentShader = /* glsl */ `
   uniform vec3 violetColor;
   uniform float intensity;
   uniform float power;
+  uniform vec3 lightDirection;
+  uniform float backlightBias;
+  uniform float layerOpacity;
 
   varying vec3 vNormal;
   varying vec3 vViewPosition;
 
   void main() {
-    float fresnel = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), power);
+    vec3 normal = normalize(vNormal);
+    float fresnel = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), power);
+    float directional = smoothstep(-0.45, 0.75, dot(normal, normalize(lightDirection)));
+    float backlight = mix(0.34, 1.0, directional) * backlightBias + (1.0 - backlightBias);
     float violetMix = smoothstep(0.45, 1.0, fresnel);
     vec3 color = mix(glowColor, violetColor, violetMix * 0.38);
-    gl_FragColor = vec4(color * intensity * fresnel, fresnel * intensity * 0.72);
+    gl_FragColor = vec4(
+      color * intensity * fresnel * backlight * layerOpacity,
+      fresnel * intensity * 0.58 * backlight * layerOpacity
+    );
     #include <colorspace_fragment>
   }
 `;
