@@ -14,9 +14,9 @@ export const earthConfig = {
     metalness: 0.02,
     bumpScale: 0.035,
     greenHighlight: "#43e49b",
-    greenHighlightIntensity: 0.78,
+    greenHighlightIntensity: 0.46,
     nightLightIntensity: 1.65,
-    oceanLift: 0.46,
+    oceanLift: 0.08,
     twilightSoftness: 0.28,
     polarSuppression: 0.9,
     desertSuppression: 0.82,
@@ -29,7 +29,7 @@ export const earthConfig = {
   },
   clouds: {
     radiusOffset: 0.018,
-    opacity: 0.76,
+    opacity: 0.08,
     rotationSpeed: 0.012,
   },
   atmosphere: {
@@ -41,9 +41,9 @@ export const earthConfig = {
     backlightBias: 0.62,
   },
   lights: {
-    ambientIntensity: 0.5,
+    ambientIntensity: 0.42,
     keyColor: "#dffaff",
-    keyIntensity: 3.05,
+    keyIntensity: 2.25,
     keyPosition: [-4, 3.5, 5] as [number, number, number],
     rimColor: "#80a8ff",
     rimIntensity: 0.58,

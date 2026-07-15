@@ -37,7 +37,7 @@ export const earthFragmentShader = /* glsl */ `
     vec3 normal = normalize(vNormal + normalDetail * 0.075);
     float light = dot(normal, normalize(keyDirection));
     float daylight = smoothstep(-twilightSoftness, 0.38, light);
-    float diffuse = ambientIntensity + max(light, 0.0) * 0.72;
+    float diffuse = 0.6 + ambientIntensity * 0.18 + max(light, 0.0) * 0.24;
 
     float oceanSignal = smoothstep(0.025, 0.14, dayColor.b - dayColor.r * 0.55);
     float polarSignal = smoothstep(0.58, 0.92, min(dayColor.r, min(dayColor.g, dayColor.b)));
@@ -45,10 +45,16 @@ export const earthFragmentShader = /* glsl */ `
       smoothstep(0.12, 0.58, dayColor.g);
     vec3 oceanTint = mix(vec3(0.0, 0.018, 0.065), vec3(0.0, 0.045, 0.11), daylight);
     dayColor += oceanTint * oceanSignal * oceanLift;
-    dayColor = mix(dayColor, dayColor * vec3(0.75, 0.82, 0.9), polarSignal * polarSuppression);
+    float polarLatitude = smoothstep(0.72, 0.94, abs(vUv.y * 2.0 - 1.0));
+    dayColor = mix(
+      dayColor,
+      dayColor * vec3(0.75, 0.82, 0.9),
+      polarSignal * polarLatitude * polarSuppression
+    );
     dayColor = mix(dayColor, dayColor * vec3(0.58, 0.9, 0.75) + vec3(0.01, 0.045, 0.025), desertSignal * desertSuppression);
 
-    float landSignal = smoothstep(0.01, 0.13, dayColor.g - dayColor.b * 0.72);
+    float cloudWhite = smoothstep(0.5, 0.86, min(dayColor.r, min(dayColor.g, dayColor.b)));
+    float landSignal = smoothstep(0.01, 0.13, dayColor.g - dayColor.b * 0.72) * (1.0 - cloudWhite);
     dayColor = mix(
       dayColor,
       dayColor * vec3(0.58, 1.18, 0.72) + vec3(0.005, 0.045, 0.018),

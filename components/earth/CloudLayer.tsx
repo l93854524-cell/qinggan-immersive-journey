@@ -25,7 +25,7 @@ const cloudFragmentShader = /* glsl */ `
   varying vec3 vNormal;
   void main() {
     vec4 cloud = texture2D(cloudMap, vUv);
-    float density = smoothstep(0.025, 0.46, cloud.a);
+    float density = smoothstep(0.2, 0.94, cloud.a) * 0.66;
     float light = dot(normalize(vNormal), normalize(lightDirection)) * 0.5 + 0.5;
     vec3 shadowBlue = vec3(0.32, 0.58, 0.78);
     vec3 sunWhite = vec3(0.94, 0.99, 1.0);
