@@ -13,6 +13,7 @@ import { CosmicBackdrop } from "./CosmicBackdrop";
 import { EarthControls } from "./EarthControls";
 import { EarthGlobe } from "./EarthGlobe";
 import { earthConfig } from "./earthConfig";
+import { SunGlow } from "./SunGlow";
 import type { EarthTuning } from "./types";
 
 interface EarthSceneProps {
@@ -25,6 +26,7 @@ function SceneContent({ performance, reducedMotion, tuning }: EarthSceneProps) {
   return (
     <>
       <CosmicBackdrop performance={performance} reducedMotion={reducedMotion} />
+      <SunGlow />
       <ambientLight intensity={tuning.ambientIntensity} />
       <directionalLight
         color={tuning.keyLightColor}

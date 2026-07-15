@@ -15,11 +15,12 @@ export const earthConfig = {
     bumpScale: 0.035,
     greenHighlight: "#43e49b",
     greenHighlightIntensity: 0.46,
-    nightLightIntensity: 1.65,
-    oceanLift: 0.08,
+    nightLightIntensity: 2.05,
+    oceanLift: 0.52,
     twilightSoftness: 0.28,
     polarSuppression: 0.9,
     desertSuppression: 0.82,
+    embeddedCloudMix: 0.32,
   },
   composition: {
     viewportHeightRatio: 0.63,
@@ -29,7 +30,7 @@ export const earthConfig = {
   },
   clouds: {
     radiusOffset: 0.018,
-    opacity: 0.08,
+    opacity: 0.055,
     rotationSpeed: 0.012,
   },
   atmosphere: {

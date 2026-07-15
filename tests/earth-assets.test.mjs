@@ -5,6 +5,7 @@ import test from "node:test";
 const assetRoot = new URL("../public/textures/earth/", import.meta.url);
 const requiredAssets = [
   "earth-day.webp",
+  "earth-clear.webp",
   "earth-night.webp",
   "earth-normal.webp",
   "earth-clouds.webp",

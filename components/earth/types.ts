@@ -8,6 +8,7 @@ export interface EarthTuning {
   nightLightIntensity: number;
   oceanLift: number;
   twilightSoftness: number;
+  embeddedCloudMix: number;
   atmosphereColor: string;
   atmosphereIntensity: number;
   backlightBias: number;

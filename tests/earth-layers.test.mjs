@@ -10,6 +10,7 @@ test("EarthScene composes the cinematic Earth layers", async () => {
 
   for (const layer of [
     "CosmicBackdrop",
+    "SunGlow",
     "CinematicEntrance",
     "EarthGlobe",
     "CloudLayer",
@@ -18,6 +19,21 @@ test("EarthScene composes the cinematic Earth layers", async () => {
   ]) {
     assert.match(source, new RegExp(`<${layer}`));
   }
+});
+
+test("cinematic lighting includes a directional sun glow and white-blue rim", async () => {
+  const scene = await readFile(
+    new URL("../components/earth/EarthScene.tsx", import.meta.url),
+    "utf8",
+  );
+  const shader = await readFile(
+    new URL("../components/earth/shaders.ts", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(scene, /<SunGlow/);
+  assert.match(shader, /sunlitRim/);
+  assert.match(shader, /warmCities/);
 });
 
 test("surface and atmosphere shaders expose cinematic art-direction controls", async () => {
@@ -31,6 +47,7 @@ test("surface and atmosphere shaders expose cinematic art-direction controls", a
     "twilightSoftness",
     "polarSuppression",
     "desertSuppression",
+    "embeddedCloudMix",
     "lightDirection",
     "backlightBias",
   ]) {

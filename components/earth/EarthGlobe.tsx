@@ -13,32 +13,36 @@ interface EarthGlobeProps {
 }
 
 export function EarthGlobe({ segments, tuning }: EarthGlobeProps) {
-  const [sourceDayMap, sourceNightMap, sourceNormalMap] = useTexture([
+  const [sourceDayMap, sourceClearMap, sourceNightMap, sourceNormalMap] = useTexture([
     "/textures/earth/earth-day.webp",
+    "/textures/earth/earth-clear.webp",
     "/textures/earth/earth-night.webp",
     "/textures/earth/earth-normal.webp",
   ]);
 
-  const [dayMap, nightMap, normalMap] = useMemo(() => {
+  const [dayMap, clearMap, nightMap, normalMap] = useMemo(() => {
     const day = sourceDayMap.clone();
+    const clear = sourceClearMap.clone();
     const night = sourceNightMap.clone();
     const normal = sourceNormalMap.clone();
 
     day.colorSpace = THREE.SRGBColorSpace;
+    clear.colorSpace = THREE.SRGBColorSpace;
     night.colorSpace = THREE.SRGBColorSpace;
     normal.colorSpace = THREE.NoColorSpace;
-    for (const texture of [day, night, normal]) {
+    for (const texture of [day, clear, night, normal]) {
       texture.wrapS = THREE.RepeatWrapping;
       texture.anisotropy = 4;
       texture.needsUpdate = true;
     }
 
-    return [day, night, normal];
-  }, [sourceDayMap, sourceNightMap, sourceNormalMap]);
+    return [day, clear, night, normal];
+  }, [sourceDayMap, sourceClearMap, sourceNightMap, sourceNormalMap]);
 
   const uniforms = useMemo(
     () => ({
       dayMap: { value: dayMap },
+      clearDayMap: { value: clearMap },
       nightMap: { value: nightMap },
       normalMap: { value: normalMap },
       keyDirection: { value: new THREE.Vector3(-0.65, 0.48, 0.7).normalize() },
@@ -50,9 +54,11 @@ export function EarthGlobe({ segments, tuning }: EarthGlobeProps) {
       twilightSoftness: { value: tuning.twilightSoftness },
       polarSuppression: { value: earthConfig.globe.polarSuppression },
       desertSuppression: { value: earthConfig.globe.desertSuppression },
+      embeddedCloudMix: { value: tuning.embeddedCloudMix },
     }),
     [
       dayMap,
+      clearMap,
       nightMap,
       normalMap,
       tuning.ambientIntensity,
@@ -60,6 +66,7 @@ export function EarthGlobe({ segments, tuning }: EarthGlobeProps) {
       tuning.nightLightIntensity,
       tuning.oceanLift,
       tuning.twilightSoftness,
+      tuning.embeddedCloudMix,
     ],
   );
 
