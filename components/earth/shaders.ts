@@ -41,25 +41,29 @@ export const earthFragmentShader = /* glsl */ `
 
     float oceanSignal = smoothstep(0.025, 0.14, dayColor.b - dayColor.r * 0.55);
     float polarSignal = smoothstep(0.58, 0.92, min(dayColor.r, min(dayColor.g, dayColor.b)));
-    float desertSignal = smoothstep(0.08, 0.3, dayColor.r - dayColor.b) *
-      smoothstep(0.28, 0.68, dayColor.g);
+    float desertSignal = smoothstep(0.06, 0.26, dayColor.r - dayColor.b) *
+      smoothstep(0.12, 0.58, dayColor.g);
     vec3 oceanTint = mix(vec3(0.0, 0.018, 0.065), vec3(0.0, 0.045, 0.11), daylight);
     dayColor += oceanTint * oceanSignal * oceanLift;
     dayColor = mix(dayColor, dayColor * vec3(0.75, 0.82, 0.9), polarSignal * polarSuppression);
     dayColor = mix(dayColor, dayColor * vec3(0.58, 0.9, 0.75) + vec3(0.01, 0.045, 0.025), desertSignal * desertSuppression);
 
     float landSignal = smoothstep(0.01, 0.13, dayColor.g - dayColor.b * 0.72);
-    dayColor = mix(dayColor, dayColor * vec3(0.76, 1.08, 0.84), landSignal * 0.2);
+    dayColor = mix(
+      dayColor,
+      dayColor * vec3(0.58, 1.18, 0.72) + vec3(0.005, 0.045, 0.018),
+      landSignal * 0.42
+    );
     float asiaLongitude = smoothstep(0.43, 0.52, vUv.x) * (1.0 - smoothstep(0.78, 0.88, vUv.x));
     float asiaLatitude = smoothstep(0.26, 0.38, vUv.y) * (1.0 - smoothstep(0.72, 0.84, vUv.y));
     float asiaMask = landSignal * asiaLongitude * asiaLatitude;
     vec3 highlightedDay = mix(dayColor, dayColor * 0.68 + greenColor * 0.58, asiaMask * greenIntensity);
 
     float citySignal = smoothstep(0.08, 0.46, max(nightColor.r, max(nightColor.g, nightColor.b)));
-    float duskBand = 1.0 - smoothstep(0.18, 0.72, daylight);
+    float duskBand = 0.24 + 0.76 * (1.0 - smoothstep(0.18, 0.72, daylight));
     vec3 warmCities = nightColor * vec3(1.52, 0.94, 0.38);
     vec3 cities = warmCities * citySignal * duskBand * nightIntensity;
-    vec3 nightBlue = mix(vec3(0.008, 0.035, 0.11), highlightedDay * vec3(0.14, 0.26, 0.48), 0.52);
+    vec3 nightBlue = mix(vec3(0.012, 0.075, 0.23), highlightedDay * vec3(0.2, 0.38, 0.68), 0.64);
     vec3 litDay = highlightedDay * diffuse;
     vec3 surface = mix(nightBlue, litDay, daylight) + cities;
 

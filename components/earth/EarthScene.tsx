@@ -80,7 +80,7 @@ export function EarthScene(props: EarthSceneProps) {
         antialias: performance.tier !== "low",
         powerPreference: performance.tier === "low" ? "low-power" : "high-performance",
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.08,
+        toneMappingExposure: 1.18,
       }}
       shadows={false}
     >

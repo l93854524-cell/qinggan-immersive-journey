@@ -25,26 +25,20 @@ export function Atmosphere({ segments, tuning }: AtmosphereProps) {
   );
 
   return (
-    <group position={tuning.earthPosition}>
-      {[earthConfig.atmosphere.radiusOffset, earthConfig.atmosphere.radiusOffset + 0.055].map(
-        (offset, index) => (
-          <mesh key={offset} renderOrder={3 + index}>
-            <sphereGeometry
-              args={[earthConfig.globe.radius + offset, segments, segments]}
-            />
-            <shaderMaterial
-              uniforms={{ ...uniforms, layerOpacity: { value: index === 0 ? 1 : 0.24 } }}
-              vertexShader={atmosphereVertexShader}
-              fragmentShader={atmosphereFragmentShader}
-              side={THREE.BackSide}
-              transparent
-              depthWrite={false}
-              blending={THREE.AdditiveBlending}
-              toneMapped={false}
-            />
-          </mesh>
-        ),
-      )}
-    </group>
+    <mesh position={tuning.earthPosition} renderOrder={3}>
+      <sphereGeometry
+        args={[earthConfig.globe.radius + earthConfig.atmosphere.radiusOffset, segments, segments]}
+      />
+      <shaderMaterial
+        uniforms={{ ...uniforms, layerOpacity: { value: 1 } }}
+        vertexShader={atmosphereVertexShader}
+        fragmentShader={atmosphereFragmentShader}
+        side={THREE.BackSide}
+        transparent
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+        toneMapped={false}
+      />
+    </mesh>
   );
 }
