@@ -35,7 +35,7 @@ export const earthFragmentShader = /* glsl */ `
   void main() {
     vec3 cloudyDayColor = texture2D(dayMap, vUv).rgb;
     vec3 clearDayColor = texture2D(clearDayMap, vUv).rgb;
-    vec3 dayColor = mix(clearDayColor, cloudyDayColor, embeddedCloudMix);
+    vec3 dayColor = clearDayColor;
     vec3 nightColor = texture2D(nightMap, vUv).rgb;
     vec3 normalDetail = texture2D(normalMap, vUv).rgb * 2.0 - 1.0;
     vec3 normal = normalize(vNormal + normalDetail * 0.075);
@@ -44,11 +44,16 @@ export const earthFragmentShader = /* glsl */ `
     float diffuse = 0.6 + ambientIntensity * 0.18 + max(light, 0.0) * 0.24;
 
     float oceanSignal = smoothstep(0.025, 0.14, clearDayColor.b - clearDayColor.r * 0.55);
-    float polarSignal = smoothstep(0.58, 0.92, min(dayColor.r, min(dayColor.g, dayColor.b)));
+    float polarSignal = smoothstep(0.58, 0.92, min(clearDayColor.r, min(clearDayColor.g, clearDayColor.b)));
     float desertSignal = smoothstep(0.06, 0.26, clearDayColor.r - clearDayColor.b) *
       smoothstep(0.12, 0.58, clearDayColor.g);
-    vec3 oceanTint = mix(vec3(0.006, 0.055, 0.19), vec3(0.008, 0.19, 0.49), daylight);
-    dayColor = mix(dayColor, oceanTint, oceanSignal * oceanLift * 0.72);
+    float clearLuma = dot(clearDayColor, vec3(0.2126, 0.7152, 0.0722));
+    float oceanDetail = smoothstep(0.025, 0.58, clearDayColor.b + clearLuma * 0.45);
+    vec3 deepOcean = vec3(0.006, 0.038, 0.145);
+    vec3 cobaltOcean = vec3(0.018, 0.17, 0.43);
+    vec3 oceanTint = mix(deepOcean, cobaltOcean, clamp(oceanDetail * 0.64 + daylight * 0.28, 0.0, 1.0));
+    vec3 detailedOcean = oceanTint * (0.76 + clearDayColor * 0.58);
+    dayColor = mix(dayColor, detailedOcean, oceanSignal * min(oceanLift * 1.08, 0.72));
     float polarLatitude = smoothstep(0.72, 0.94, abs(vUv.y * 2.0 - 1.0));
     dayColor = mix(
       dayColor,
@@ -61,27 +66,52 @@ export const earthFragmentShader = /* glsl */ `
       desertSignal * desertSuppression * 0.92
     );
 
-    float cloudWhite = smoothstep(0.5, 0.86, min(dayColor.r, min(dayColor.g, dayColor.b)));
-    float landSignal = smoothstep(0.01, 0.13, clearDayColor.g - clearDayColor.b * 0.72) * (1.0 - cloudWhite);
-    dayColor = mix(
-      dayColor,
-      dayColor * vec3(0.58, 1.18, 0.72) + vec3(0.005, 0.045, 0.018),
-      landSignal * 0.42
-    );
+    float textureDifference = length(cloudyDayColor - clearDayColor);
+    float cloudyBrightness = max(cloudyDayColor.r, max(cloudyDayColor.g, cloudyDayColor.b));
+    float embeddedCloudMask = smoothstep(0.08, 0.42, textureDifference) *
+      smoothstep(0.38, 0.82, cloudyBrightness);
+    float cloudWhite = embeddedCloudMask;
+    float landSignal = (1.0 - oceanSignal) *
+      (1.0 - polarSignal * polarLatitude) *
+      (1.0 - cloudWhite);
+    vec3 sourceDetail = clearDayColor / max(clearLuma, 0.08);
+    sourceDetail = clamp(sourceDetail, vec3(0.58), vec3(1.42));
+    float vegetationSignal = smoothstep(-0.015, 0.16, clearDayColor.g - clearDayColor.r * 0.72);
+    vec3 forestTone = vec3(0.045, 0.16, 0.075);
+    vec3 mossTone = vec3(0.26, 0.47, 0.22);
+    vec3 naturalLand = mix(forestTone, mossTone, smoothstep(0.07, 0.5, clearLuma));
+    naturalLand *= mix(vec3(0.88, 0.84, 0.76), sourceDetail, 0.62);
+    float naturalLandMix = landSignal * mix(0.12, 0.3, vegetationSignal);
+    dayColor = mix(dayColor, naturalLand, naturalLandMix);
     float asiaLongitude = smoothstep(0.43, 0.52, vUv.x) * (1.0 - smoothstep(0.78, 0.88, vUv.x));
     float asiaLatitude = smoothstep(0.26, 0.38, vUv.y) * (1.0 - smoothstep(0.72, 0.84, vUv.y));
     float asiaMask = landSignal * asiaLongitude * asiaLatitude;
-    float australiaLongitude = smoothstep(0.78, 0.84, vUv.x) *
-      (1.0 - smoothstep(0.94, 0.99, vUv.x));
-    float australiaLatitude = smoothstep(0.2, 0.29, vUv.y) *
-      (1.0 - smoothstep(0.46, 0.53, vUv.y));
+    float australiaLongitude = smoothstep(0.76, 0.82, vUv.x) *
+      (1.0 - smoothstep(0.95, 0.995, vUv.x));
+    float australiaLatitude = smoothstep(0.17, 0.25, vUv.y) *
+      (1.0 - smoothstep(0.48, 0.55, vUv.y));
     float australiaLand = (1.0 - oceanSignal) * (1.0 - cloudWhite);
     float australiaMask = australiaLand * australiaLongitude * australiaLatitude;
-    float greenRegionMask = max(asiaMask, australiaMask * 0.86);
+    float greenRegionMask = max(asiaMask, australiaMask * 0.78);
+    float regionalLift = greenRegionMask * min(greenIntensity, 0.32);
     vec3 highlightedDay = mix(
       dayColor,
-      dayColor * 0.68 + greenColor * 0.58,
-      greenRegionMask * greenIntensity
+      dayColor * 0.86 + greenColor * 0.32,
+      regionalLift
+    );
+    float australiaTreatment = australiaMask * 0.58;
+    vec3 australiaNatural = naturalLand * vec3(0.88, 1.12, 0.88) +
+      clearDayColor * vec3(0.1, 0.08, 0.045);
+    highlightedDay = mix(highlightedDay, australiaNatural, australiaTreatment);
+    vec3 embeddedCloudColor = mix(
+      vec3(0.58, 0.74, 0.88),
+      vec3(0.96, 0.99, 1.0),
+      smoothstep(0.38, 0.9, cloudyBrightness)
+    );
+    highlightedDay = mix(
+      highlightedDay,
+      embeddedCloudColor,
+      embeddedCloudMask * embeddedCloudMix * 0.72
     );
 
     float citySignal = smoothstep(0.08, 0.46, max(nightColor.r, max(nightColor.g, nightColor.b)));

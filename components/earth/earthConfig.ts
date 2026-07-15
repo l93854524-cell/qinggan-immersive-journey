@@ -1,26 +1,26 @@
 export const earthConfig = {
   camera: {
-    distance: 5.85,
+    distance: 6.2,
     fov: 36,
     near: 0.1,
     far: 100,
   },
   globe: {
-    radius: 1.42,
-    position: [0.12, -0.13, 0] as [number, number, number],
+    radius: 1.34,
+    position: [0.1, -0.08, 0] as [number, number, number],
     axialTilt: -0.035,
     asiaRotation: 2.58,
     roughness: 0.62,
     metalness: 0.02,
     bumpScale: 0.035,
-    greenHighlight: "#43e49b",
-    greenHighlightIntensity: 0.46,
+    greenHighlight: "#68c890",
+    greenHighlightIntensity: 0.24,
     nightLightIntensity: 2.05,
-    oceanLift: 0.52,
+    oceanLift: 0.42,
     twilightSoftness: 0.28,
     polarSuppression: 0.9,
     desertSuppression: 0.82,
-    embeddedCloudMix: 0.32,
+    embeddedCloudMix: 0.18,
   },
   composition: {
     viewportHeightRatio: 0.63,
@@ -30,7 +30,7 @@ export const earthConfig = {
   },
   clouds: {
     radiusOffset: 0.018,
-    opacity: 0.055,
+    opacity: 0.035,
     rotationSpeed: 0.012,
   },
   atmosphere: {

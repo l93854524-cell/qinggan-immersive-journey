@@ -55,6 +55,46 @@ test("surface and atmosphere shaders expose cinematic art-direction controls", a
   }
 });
 
+test("final material treatment preserves texture detail with restrained regional color", async () => {
+  const shader = await readFile(
+    new URL("../components/earth/shaders.ts", import.meta.url),
+    "utf8",
+  );
+
+  for (const concept of [
+    "sourceDetail",
+    "naturalLand",
+    "oceanDetail",
+    "regionalLift",
+    "australiaTreatment",
+  ]) {
+    assert.match(shader, new RegExp(`\\b${concept}\\b`));
+  }
+});
+
+test("final framing, clouds, and sun stay within the restrained art direction", async () => {
+  const config = await readFile(
+    new URL("../components/earth/earthConfig.ts", import.meta.url),
+    "utf8",
+  );
+  const sun = await readFile(
+    new URL("../components/earth/SunGlow.tsx", import.meta.url),
+    "utf8",
+  );
+
+  const framing = Number(config.match(/viewportHeightRatio:\s*([0-9.]+)/)?.[1]);
+  const cloudOpacity = Number(
+    config.match(/clouds:\s*\{[\s\S]*?opacity:\s*([0-9.]+)/)?.[1],
+  );
+  const sunAlphaScale = Number(
+    sun.match(/gl_FragColor\s*=\s*vec4\(color \* alpha, alpha \* ([0-9.]+)\)/)?.[1],
+  );
+
+  assert.ok(framing >= 0.63 && framing <= 0.67);
+  assert.ok(cloudOpacity >= 0.02 && cloudOpacity <= 0.05);
+  assert.ok(sunAlphaScale <= 0.5);
+});
+
 test("production hides the Leva debug panel", async () => {
   const source = await readFile(
     new URL("../components/earth/EarthExperience.tsx", import.meta.url),
