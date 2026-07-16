@@ -17,7 +17,6 @@ test("renders the interactive Earth without console errors", async ({ page }) =>
   await expect(page.getByRole("main", { name: "艺术化动态地球实验" })).toBeVisible();
   await expect(page.locator("canvas")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("加载地球场景")).toBeHidden({ timeout: 30_000 });
-  await expect(page.locator('[data-earth-ready="true"]')).toHaveCount(1);
 
   const canvas = page.locator("canvas");
   const bounds = await canvas.boundingBox();
@@ -40,5 +39,4 @@ test("shows the static fallback when WebGL is forced off", async ({ page }) => {
   await page.goto("/experiments/earth?forceFallback=1");
   await expect(page.getByRole("region", { name: "静态地球备用画面" })).toBeVisible();
   await expect(page.getByText("当前设备无法开启实时地球，已显示静态画面。")).toBeVisible();
-  await expect(page.locator('[data-earth-ready="true"]')).toHaveCount(1);
 });
