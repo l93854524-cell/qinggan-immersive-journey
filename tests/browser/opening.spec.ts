@@ -23,3 +23,12 @@ test("persists explicit sound preference and accepts a city", async ({ page }) =
   await expect.poll(() => page.evaluate(() => localStorage.getItem("qinggan:sound-enabled")))
     .toBe("true");
 });
+
+test("keeps prototype controls out of the production homepage", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "开始旅程" })).toBeVisible();
+  await expect(page.getByText("Earth Prototype")).toHaveCount(0);
+
+  await page.goto("/experiments/earth");
+  await expect(page.getByRole("main", { name: "艺术化动态地球实验" })).toBeVisible();
+});
