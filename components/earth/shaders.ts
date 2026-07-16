@@ -49,10 +49,10 @@ export const earthFragmentShader = /* glsl */ `
       smoothstep(0.12, 0.58, clearDayColor.g);
     float clearLuma = dot(clearDayColor, vec3(0.2126, 0.7152, 0.0722));
     float oceanDetail = smoothstep(0.025, 0.58, clearDayColor.b + clearLuma * 0.45);
-    vec3 deepOcean = vec3(0.006, 0.038, 0.145);
-    vec3 cobaltOcean = vec3(0.018, 0.17, 0.43);
-    vec3 oceanTint = mix(deepOcean, cobaltOcean, clamp(oceanDetail * 0.64 + daylight * 0.28, 0.0, 1.0));
-    vec3 detailedOcean = oceanTint * (0.76 + clearDayColor * 0.58);
+    vec3 deepCobaltOcean = vec3(0.002, 0.014, 0.09);
+    vec3 cobaltOcean = vec3(0.006, 0.075, 0.31);
+    vec3 oceanTint = mix(deepCobaltOcean, cobaltOcean, clamp(oceanDetail * 0.52 + daylight * 0.2, 0.0, 1.0));
+    vec3 detailedOcean = oceanTint * (0.66 + clearDayColor * 0.58);
     dayColor = mix(dayColor, detailedOcean, oceanSignal * min(oceanLift * 1.08, 0.72));
     float polarLatitude = smoothstep(0.72, 0.94, abs(vUv.y * 2.0 - 1.0));
     dayColor = mix(
@@ -70,6 +70,8 @@ export const earthFragmentShader = /* glsl */ `
     float cloudyBrightness = max(cloudyDayColor.r, max(cloudyDayColor.g, cloudyDayColor.b));
     float embeddedCloudMask = smoothstep(0.08, 0.42, textureDifference) *
       smoothstep(0.38, 0.82, cloudyBrightness);
+    float whiteCloudMass = smoothstep(0.14, 0.7, embeddedCloudMask) *
+      smoothstep(0.42, 0.9, cloudyBrightness);
     float cloudWhite = embeddedCloudMask;
     float landSignal = (1.0 - oceanSignal) *
       (1.0 - polarSignal * polarLatitude) *
@@ -92,11 +94,12 @@ export const earthFragmentShader = /* glsl */ `
       (1.0 - smoothstep(0.48, 0.55, vUv.y));
     float australiaLand = (1.0 - oceanSignal) * (1.0 - cloudWhite);
     float australiaMask = australiaLand * australiaLongitude * australiaLatitude;
-    float greenRegionMask = max(asiaMask, australiaMask * 0.78);
-    float regionalLift = greenRegionMask * min(greenIntensity, 0.32);
+    float sideLitAsia = asiaMask * smoothstep(-0.16, 0.56, light);
+    float greenRegionMask = max(sideLitAsia, australiaMask * 0.78);
+    float regionalLift = greenRegionMask * min(greenIntensity, 0.42);
     vec3 highlightedDay = mix(
       dayColor,
-      dayColor * 0.86 + greenColor * 0.32,
+      dayColor * 0.82 + greenColor * 0.38,
       regionalLift
     );
     float australiaTreatment = australiaMask * 0.58;
@@ -104,22 +107,45 @@ export const earthFragmentShader = /* glsl */ `
       clearDayColor * vec3(0.1, 0.08, 0.045);
     highlightedDay = mix(highlightedDay, australiaNatural, australiaTreatment);
     vec3 embeddedCloudColor = mix(
-      vec3(0.58, 0.74, 0.88),
-      vec3(0.96, 0.99, 1.0),
-      smoothstep(0.38, 0.9, cloudyBrightness)
+      vec3(0.72, 0.83, 0.93),
+      vec3(0.985, 0.997, 1.0),
+      smoothstep(0.32, 0.86, cloudyBrightness)
     );
     highlightedDay = mix(
       highlightedDay,
       embeddedCloudColor,
-      embeddedCloudMask * embeddedCloudMix * 0.72
+      max(embeddedCloudMask * 0.52, whiteCloudMass) * embeddedCloudMix * 0.96
     );
 
-    float citySignal = smoothstep(0.08, 0.46, max(nightColor.r, max(nightColor.g, nightColor.b)));
+    float cityLuminance = max(nightColor.r, max(nightColor.g, nightColor.b));
+    float citySignal = smoothstep(0.08, 0.46, cityLuminance);
+    float chinaLongitude = smoothstep(0.69, 0.72, vUv.x) *
+      (1.0 - smoothstep(0.86, 0.89, vUv.x));
+    float chinaLatitude = smoothstep(0.58, 0.63, vUv.y) *
+      (1.0 - smoothstep(0.79, 0.83, vUv.y));
+    float eastChinaLongitude = smoothstep(0.76, 0.79, vUv.x) *
+      (1.0 - smoothstep(0.86, 0.89, vUv.x));
+    float eastChinaLatitude = smoothstep(0.6, 0.64, vUv.y) *
+      (1.0 - smoothstep(0.77, 0.81, vUv.y));
+    float chinaMask = max(chinaLongitude * chinaLatitude * 0.72,
+      eastChinaLongitude * eastChinaLatitude) * (1.0 - oceanSignal);
+    float japanLongitude = smoothstep(0.85, 0.865, vUv.x) *
+      (1.0 - smoothstep(0.915, 0.93, vUv.x));
+    float japanLatitude = smoothstep(0.64, 0.675, vUv.y) *
+      (1.0 - smoothstep(0.78, 0.81, vUv.y));
+    float japanMask = japanLongitude * japanLatitude;
+    float chinaCitySignal = smoothstep(0.04, 0.18, cityLuminance);
+    float broadChinaLights = mix(citySignal, max(citySignal, chinaCitySignal), chinaMask);
+    float japanShoulder = 1.0 - exp(-broadChinaLights * 1.15);
+    float compressedJapan = mix(broadChinaLights, japanShoulder, japanMask * 0.82);
     float duskBand = 0.34 + 0.66 * (1.0 - smoothstep(0.18, 0.72, daylight));
     vec3 warmCities = nightColor * vec3(1.52, 0.94, 0.38);
-    vec3 cities = warmCities * citySignal * duskBand * nightIntensity;
+    float chinaGain = mix(1.0, 2.35, chinaMask);
+    float japanGain = mix(1.0, 0.76, japanMask);
+    vec3 cities = warmCities * compressedJapan * chinaGain * japanGain * duskBand * nightIntensity;
     vec3 nightBlue = mix(vec3(0.012, 0.075, 0.23), highlightedDay * vec3(0.2, 0.38, 0.68), 0.64);
-    vec3 litDay = highlightedDay * diffuse;
+    float sideLightBoost = smoothstep(0.12, 0.82, light) * 0.22;
+    vec3 litDay = highlightedDay * (diffuse + sideLightBoost);
     vec3 surface = mix(nightBlue, litDay, daylight) + cities;
     float surfaceLuma = dot(surface, vec3(0.2126, 0.7152, 0.0722));
     surface = mix(vec3(surfaceLuma), surface, 1.16);

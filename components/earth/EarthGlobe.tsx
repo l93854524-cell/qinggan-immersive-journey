@@ -45,7 +45,9 @@ export function EarthGlobe({ segments, tuning }: EarthGlobeProps) {
       clearDayMap: { value: clearMap },
       nightMap: { value: nightMap },
       normalMap: { value: normalMap },
-      keyDirection: { value: new THREE.Vector3(-0.65, 0.48, 0.7).normalize() },
+      keyDirection: {
+        value: new THREE.Vector3(...earthConfig.lights.shaderDirection).normalize(),
+      },
       greenColor: { value: new THREE.Color(earthConfig.globe.greenHighlight) },
       greenIntensity: { value: tuning.greenHighlightIntensity },
       nightIntensity: { value: tuning.nightLightIntensity },

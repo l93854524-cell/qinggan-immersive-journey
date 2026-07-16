@@ -72,6 +72,64 @@ test("final material treatment preserves texture detail with restrained regional
   }
 });
 
+test("city lights favor China's broad urban network without overexposing Japan", async () => {
+  const shader = await readFile(
+    new URL("../components/earth/shaders.ts", import.meta.url),
+    "utf8",
+  );
+
+  for (const concept of [
+    "chinaMask",
+    "japanMask",
+    "chinaCitySignal",
+    "compressedJapan",
+  ]) {
+    assert.match(shader, new RegExp(`\\b${concept}\\b`));
+  }
+
+  assert.match(shader, /chinaCitySignal\s*=\s*smoothstep\(0\.0[2-7],\s*0\.[12][0-9]/);
+});
+
+test("angle four uses deep cobalt water, white cloud masses, and side-lit Asia", async () => {
+  const shader = await readFile(
+    new URL("../components/earth/shaders.ts", import.meta.url),
+    "utf8",
+  );
+
+  for (const concept of [
+    "deepCobaltOcean",
+    "whiteCloudMass",
+    "sideLitAsia",
+    "sideLightBoost",
+  ]) {
+    assert.match(shader, new RegExp(`\\b${concept}\\b`));
+  }
+});
+
+test("angle four shares one left-side light direction across surface and clouds", async () => {
+  const config = await readFile(
+    new URL("../components/earth/earthConfig.ts", import.meta.url),
+    "utf8",
+  );
+  const globe = await readFile(
+    new URL("../components/earth/EarthGlobe.tsx", import.meta.url),
+    "utf8",
+  );
+  const clouds = await readFile(
+    new URL("../components/earth/CloudLayer.tsx", import.meta.url),
+    "utf8",
+  );
+  const atmosphere = await readFile(
+    new URL("../components/earth/Atmosphere.tsx", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(config, /shaderDirection/);
+  assert.match(globe, /earthConfig\.lights\.shaderDirection/);
+  assert.match(clouds, /earthConfig\.lights\.shaderDirection/);
+  assert.match(atmosphere, /earthConfig\.lights\.shaderDirection/);
+});
+
 test("final framing, clouds, and sun stay within the restrained art direction", async () => {
   const config = await readFile(
     new URL("../components/earth/earthConfig.ts", import.meta.url),
