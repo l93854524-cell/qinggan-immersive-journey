@@ -2,7 +2,7 @@
 
 import { useProgress } from "@react-three/drei";
 import { Leva, useControls } from "leva";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EarthFallback } from "./EarthFallback";
 import { EarthScene } from "./EarthScene";
 import { earthConfig } from "./earthConfig";
@@ -15,9 +15,17 @@ interface NavigatorWithMemory extends Navigator {
   deviceMemory?: number;
 }
 
-function SceneLoading() {
+interface EarthExperienceProps {
+  onReady?: () => void;
+}
+
+function SceneLoading({ onReady }: EarthExperienceProps) {
   const { active, progress } = useProgress();
   const ready = !active && progress >= 100;
+
+  useEffect(() => {
+    if (ready) onReady?.();
+  }, [onReady, ready]);
 
   return (
     <div className={styles.loading} data-ready={ready} role="status" aria-live="polite">
@@ -26,9 +34,11 @@ function SceneLoading() {
   );
 }
 
-export function EarthExperience() {
+export function EarthExperience({ onReady }: EarthExperienceProps = {}) {
   const isDevelopment = process.env.NODE_ENV === "development";
   const [isClient, setIsClient] = useState(false);
+  const [earthReady, setEarthReady] = useState(false);
+  const didReportReady = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -39,6 +49,13 @@ export function EarthExperience() {
       cancelled = true;
     };
   }, []);
+
+  const reportReady = useCallback(() => {
+    if (didReportReady.current) return;
+    didReportReady.current = true;
+    setEarthReady(true);
+    onReady?.();
+  }, [onReady]);
 
   const capabilities = useMemo(() => {
     if (!isClient) {
@@ -110,15 +127,29 @@ export function EarthExperience() {
     [controls],
   );
 
-  if (webglSupported === false) return <EarthFallback />;
+  useEffect(() => {
+    if (webglSupported === false) reportReady();
+  }, [reportReady, webglSupported]);
+
+  if (webglSupported === false) {
+    return (
+      <div className={styles.experience} data-earth-ready={earthReady}>
+        <EarthFallback />
+      </div>
+    );
+  }
 
   return (
-    <div className={styles.experience} data-performance-tier={performance.tier}>
+    <div
+      className={styles.experience}
+      data-earth-ready={earthReady}
+      data-performance-tier={performance.tier}
+    >
       <Leva hidden={!isDevelopment} collapsed />
       {webglSupported ? (
         <>
           <EarthScene performance={performance} reducedMotion={reducedMotion} tuning={tuning} />
-          <SceneLoading />
+          <SceneLoading onReady={reportReady} />
         </>
       ) : (
         <div className={styles.loading} role="status">加载地球场景</div>
