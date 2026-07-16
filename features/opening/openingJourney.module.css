@@ -1,0 +1,98 @@
+.setup,
+.earthStage,
+.dayOne {
+  min-height: 100dvh;
+}
+
+.setup,
+.dayOne {
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  color: #f5f7fa;
+  background: #07101e;
+}
+
+.panel {
+  display: grid;
+  width: min(34rem, 100%);
+  gap: 1rem;
+}
+
+.panel h1,
+.panel p,
+.dayOne h1,
+.dayOne p {
+  margin: 0;
+}
+
+.eyebrow,
+.originCaption {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.primary,
+.secondary,
+.panel input {
+  min-height: 2.75rem;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid rgb(255 255 255 / 0.32);
+  border-radius: 999px;
+  font: inherit;
+}
+
+.primary {
+  color: #07101e;
+  background: #f5f7fa;
+}
+
+.secondary,
+.panel input {
+  color: inherit;
+  background: transparent;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.panel input:focus-visible {
+  outline: 3px solid #8ed8ff;
+  outline-offset: 3px;
+}
+
+.earthStage {
+  position: relative;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 700ms ease;
+}
+
+.isLeaving {
+  opacity: 0;
+}
+
+.originCaption {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  z-index: 2;
+  margin: 0;
+  color: rgb(255 255 255 / 0.82);
+  transform: translateX(-50%);
+}
+
+.dayOne > div {
+  width: min(42rem, 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .earthStage {
+    transition-duration: 120ms;
+  }
+}
