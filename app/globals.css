@@ -1,0 +1,24 @@
+:root {
+  color-scheme: dark;
+  font-family: Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #061f51;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+button,
+canvas {
+  touch-action: none;
+}
