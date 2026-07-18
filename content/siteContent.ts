@@ -19,14 +19,14 @@ export const pricingProfile = {
 };
 
 export const journeyDays = [
-  { day: 1, place: "兰州", title: "城市退到身后，辽阔开始出现", note: "从黄河之滨出发，让旅程慢慢进入西北的尺度。", tone: "river", media: { image: null, video: null, alt: "兰州启程画面待补充" } },
-  { day: 2, place: "祁连山 · 张掖", title: "第一次看见真正的西北", note: "翻越山口，草原、雪峰和丹霞在同一天里依次出现。", tone: "grass", media: { image: null, video: null, alt: "祁连山与张掖画面待补充" } },
-  { day: 3, place: "嘉峪关 · 瓜州", title: "风从关城吹向荒野", note: "沿着古老通道向西，边关与戈壁把时间拉得很长。", tone: "pass", media: { image: null, video: null, alt: "嘉峪关与瓜州画面待补充" } },
-  { day: 4, place: "敦煌", title: "千年风沙，文明之光", note: "洞窟、壁画与沙漠相遇，历史不再只是书中的名字。", tone: "dunhuang", media: { image: null, video: null, alt: "敦煌画面待补充" } },
-  { day: 5, place: "柴达木 · 翡翠湖", title: "窗外一路都在换风景", note: "穿过山口与无人地带，在矿物色湖泊旁停下脚步。", tone: "jade", media: { image: null, video: null, alt: "柴达木与翡翠湖画面待补充" } },
-  { day: 6, place: "茶卡 · 盐湖", title: "天地之间只剩倒影", note: "把节奏放慢，等待光线和云层给出当天的答案。", tone: "salt", media: { image: null, video: null, alt: "茶卡盐湖画面待补充" } },
-  { day: 7, place: "青海湖 · 牧场", title: "青海湖比照片更辽阔", note: "湖岸、风声和草地共同铺开旅程最舒展的一天。", tone: "lake", media: { image: null, video: null, alt: "青海湖与牧场画面待补充" } },
-  { day: 8, place: "门源 · 返程", title: "带着一路的故事回家", note: "穿过田野与雪山余脉，把八天的辽阔慢慢收进记忆。", tone: "home", media: { image: null, video: null, alt: "门源返程画面待补充" } },
+  { day: 1, place: "兰州", duration: "45–60 秒", title: "离开城市，旅行开始了", note: "你从熟悉的城市出发，穿过云层抵达兰州。城市的节奏慢慢退到身后，接下来的八天，从这里真正开始。", tone: "river", media: { image: null, video: null, alt: "兰州启程画面待补充" }, moments: ["出发", "穿过云层", "抵达兰州", "黄河之滨"] },
+  { day: 2, place: "祁连山 · 张掖", duration: "约 90 秒", title: "第一次看见真正的西北", note: "你沿祁连山前往张掖，走进七彩丹霞。山体的颜色随着光线变化铺开，这是整段旅程第一次让人停下来认真看眼前的风景。", tone: "grass", media: { image: null, video: null, alt: "祁连山与张掖画面待补充" }, moments: ["祁连雪峰", "草原公路", "七彩丹霞", "落日山体"] },
+  { day: 3, place: "嘉峪关 · 瓜州", duration: "约 90 秒", title: "向敦煌的路，从关城开始", note: "你经过嘉峪关与瓜州，关城、戈壁和不断向西的公路连续出现。西北不再只是风景，它开始有了跨越千年的时间感。", tone: "pass", media: { image: null, video: null, alt: "嘉峪关与瓜州画面待补充" }, moments: ["嘉峪关", "关城远望", "瓜州戈壁", "向西的路"] },
+  { day: 4, place: "敦煌", duration: "约 90 秒", title: "在敦煌，看壁画与沙漠相遇", note: "你走进莫高窟或西千佛洞，再进入鸣沙山与月牙泉。洞窟、壁画和沙漠在同一天里相遇，让眼前的西北有了更长的故事。", tone: "dunhuang", media: { image: null, video: null, alt: "敦煌画面待补充" }, moments: ["洞窟入口", "壁画细节", "鸣沙山", "月牙泉"] },
+  { day: 5, place: "柴达木 · 翡翠湖", duration: "约 2 分钟", title: "今天，窗外一路都在换风景", note: "你穿过当金山和柴达木盆地，看雪山与戈壁从车窗外掠过，再抵达翡翠湖和察尔汗盐湖。行驶距离很长，但每一段路都在把你带进更辽阔的西北。", tone: "jade", media: { image: null, video: null, alt: "柴达木与翡翠湖画面待补充" }, moments: ["当金山", "柴达木公路", "翡翠湖", "察尔汗盐湖"] },
+  { day: 6, place: "茶卡 · 盐湖", duration: "约 75 秒", title: "先在茶卡，把天空看进湖里", note: "你先在茶卡盐湖看倒影，云和人都被水面轻轻接住。旅程开始慢下来，也更接近人在路上的真实感受。", tone: "salt", media: { image: null, video: null, alt: "茶卡盐湖画面待补充" }, moments: ["盐湖入口", "天空倒影", "远处的人", "白色湖面"] },
+  { day: 7, place: "青海湖 · 牧场", duration: "约 90 秒", title: "青海湖，比照片更辽阔", note: "你来到青海湖边，沿湖感受水面、草原和远山一直延伸到视线尽头。风景很大，但你也终于有时间慢下来好好看它。", tone: "lake", media: { image: null, video: null, alt: "青海湖与牧场画面待补充" }, moments: ["湖岸初见", "沿湖公路", "草原牧场", "远山与水面"] },
+  { day: 8, place: "门源 · 返程", duration: "45–60 秒", title: "带着一路的故事回家", note: "你从兰州返程，重新看见熟悉的城市。八天前陌生的地方已经变成照片、记忆和以后还会反复说起的一段经历。", tone: "home", media: { image: null, video: null, alt: "门源返程画面待补充" }, moments: ["门源田野", "最后一段路", "回到兰州", "带回的记忆"] },
 ] as const;
 
 export const serviceProof = [

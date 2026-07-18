@@ -12,6 +12,38 @@ interface JourneyExperienceProps {
 
 type Overlay = "route" | "service" | "handbook" | "inquiry" | null;
 type InquiryData = { people: string; date: string; phone: string };
+type JourneyDay = typeof journeyDays[number];
+
+function JourneyChapter({ item, index, headingRef }: { item: JourneyDay; index: number; headingRef: RefObject<HTMLHeadingElement | null> }) {
+  const [activeMoment, setActiveMoment] = useState(0);
+  const selectMoment = (momentIndex: number) => setActiveMoment(momentIndex);
+  const mediaStyle = item.media.image ? { backgroundImage: `url(${item.media.image})` } : undefined;
+
+  return <section id={`day-${item.day}`} data-cinema-frame data-selected-moment={activeMoment} className={`${styles.cinemaFrame} ${styles[item.tone]}`} key={item.day}>
+    <div className={styles.cinemaSticky}>
+      <div className={`${styles.cinemaMedia} ${styles[`moment${activeMoment}`]}`} role="img" aria-label={`${item.media.alt}：${item.moments[activeMoment]}`} style={mediaStyle}>
+        {item.media.video && <video className={styles.chapterVideo} src={item.media.video} poster={item.media.image ?? undefined} muted loop playsInline autoPlay />}
+      </div>
+      <div className={styles.cinemaVeil} />
+      <div data-cinema-copy className={styles.cinemaCopy}>
+        <p data-cinema-line className={styles.dayMarker}>Day {String(item.day).padStart(2, "0")} <i>· {item.duration}</i></p>
+        {index === 0 ? <h2 data-cinema-line ref={headingRef} tabIndex={-1} data-testid="day-one-heading">{item.place}</h2> : <h2 data-cinema-line>{item.place}</h2>}
+        <h3 data-cinema-line>{item.title}</h3>
+        <p data-cinema-line className={styles.cinemaNote}>{item.note}</p>
+      </div>
+      <div data-memory-rail data-chapter-gallery className={styles.chapterGallery} aria-label={`第 ${item.day} 天画面选择`}>
+        <p className={styles.galleryGuide}>触碰画面，看看这一日的不同片段</p>
+        <div className={styles.galleryMoments}>
+          {item.moments.map((moment, momentIndex) => <button key={moment} type="button" className={`${styles.momentThumb} ${activeMoment === momentIndex ? styles.momentCurrent : ""}`} aria-pressed={activeMoment === momentIndex} aria-label={`查看：${moment}`} onPointerEnter={() => selectMoment(momentIndex)} onFocus={() => selectMoment(momentIndex)} onClick={() => selectMoment(momentIndex)}>
+            <span className={styles[`thumb${momentIndex}`]}><i>{String(momentIndex + 1).padStart(2, "0")}</i></span>
+            <b>{moment}</b>
+          </button>)}
+        </div>
+        <p className={styles.nextDay}>{index < journeyDays.length - 1 ? `继续前行 · ${journeyDays[index + 1].place}` : "旅程在这里收进记忆"}</p>
+      </div>
+    </div>
+  </section>;
+}
 
 export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -61,35 +93,13 @@ export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
         <a href="#day-1" className={styles.logo}>青甘大环线 <small>QINGGAN LOOP</small></a>
         <nav aria-label="旅程控制">
           <button type="button" onClick={(event) => openOverlay("route", event.currentTarget)}>路线总览</button>
-          <button type="button" onClick={(event) => openOverlay("service", event.currentTarget)}>沿途服务</button>
           <a href="#footprints">八日回顾</a>
           <span aria-label="声音当前为静音">静音 ◌</span>
         </nav>
       </header>
 
       <main>
-      {journeyDays.map((item, index) => (
-        <section id={`day-${item.day}`} data-cinema-frame className={`${styles.cinemaFrame} ${styles[item.tone]}`} key={item.day}>
-          <div className={styles.cinemaSticky}>
-            <div className={styles.cinemaMedia} role="img" aria-label={item.media.alt} style={item.media.image ? { backgroundImage: `url(${item.media.image})` } : undefined}>
-              {item.media.video && <video className={styles.chapterVideo} src={item.media.video} poster={item.media.image ?? undefined} muted loop playsInline autoPlay />}
-            </div>
-            <div className={styles.cinemaVeil} />
-            <div data-cinema-copy className={styles.cinemaCopy}>
-              <p data-cinema-line className={styles.dayMarker}>Day {String(item.day).padStart(2, "0")} <i>of 08</i></p>
-              {index === 0 ? <h2 data-cinema-line ref={headingRef} tabIndex={-1} data-testid="day-one-heading">{item.place}<span>启程</span></h2> : <h2 data-cinema-line>{item.place}</h2>}
-              <h3 data-cinema-line>{item.title}</h3>
-              <p data-cinema-line className={styles.cinemaNote}>{item.note}</p>
-              <button data-cinema-line type="button" onClick={(event) => openOverlay("service", event.currentTarget)}>沿途的这一刻 <span>→</span></button>
-            </div>
-            <div data-memory-rail className={styles.memoryRail} aria-label={`第 ${item.day} 天体验记忆`}>
-              <em>声音 · 静音</em>
-              {Array.from({ length: 4 }, (_, memoryIndex) => <span key={memoryIndex} className={memoryIndex === 1 ? styles.memoryActive : undefined}><i>{String(memoryIndex + 1).padStart(2, "0")}</i></span>)}
-              <p>{index < journeyDays.length - 1 ? `下一站 ${journeyDays[index + 1].place}` : "下一幕 八日足迹"}</p>
-            </div>
-          </div>
-        </section>
-      ))}
+      {journeyDays.map((item, index) => <JourneyChapter item={item} index={index} headingRef={headingRef} key={item.day} />)}
 
       <section id="footprints" className={styles.footprints}>
         <p className={styles.kicker}>THE JOURNEY, REMEMBERED</p>
@@ -112,6 +122,7 @@ export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
         <div className={styles.actions}>
           <button className={styles.primaryAction} type="button" onClick={(event) => openOverlay("inquiry", event.currentTarget)}>获取私享封顶方案 <span>→</span></button>
           <button type="button" onClick={(event) => openOverlay("handbook", event.currentTarget)}>领取完整八日路线手册 <span>→</span></button>
+          <button type="button" onClick={(event) => openOverlay("service", event.currentTarget)}>了解沿途服务 <span>→</span></button>
         </div>
         <p className={styles.businessPlaceholder}>
           {businessProfile.companyName ?? "[公司名称待补充]"} · {businessProfile.contactPhone ?? "[联系电话待补充]"}

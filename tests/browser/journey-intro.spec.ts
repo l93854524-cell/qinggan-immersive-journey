@@ -9,7 +9,7 @@ test("one click expands five scenes and enters Day 1 muted", async ({ page }) =>
   await page.getByRole("button", { name: "开始旅程" }).click();
   await expect(page.getByTestId("day-one-heading")).toBeVisible({ timeout: 4_000 });
   await expect(page.getByTestId("day-one-heading")).toBeFocused();
-  await expect(page.locator("#day-1").getByText("声音 · 静音")).toBeVisible();
+  await expect(page.locator("#day-1").getByText("触碰画面，看看这一日的不同片段")).toBeVisible();
 });
 
 test("mobile presents three visible scenic windows", async ({ page }) => {
