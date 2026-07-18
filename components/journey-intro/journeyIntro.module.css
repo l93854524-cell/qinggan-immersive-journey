@@ -9,6 +9,12 @@
   background: #d9ecf0;
 }
 
+.journey[data-intro-state="day-1-ready"] { overflow: visible; }
+.journey > section[data-active="false"] { display: none; }
+.journey > section[data-active="true"] { position: relative; z-index: 6; display: block; }
+.journey[data-intro-state="day-1-ready"] .scenicStage,
+.journey[data-intro-state="day-1-ready"] .heroContent { display: none; }
+
 .scenicStage,
 .dayOne {
   position: absolute;

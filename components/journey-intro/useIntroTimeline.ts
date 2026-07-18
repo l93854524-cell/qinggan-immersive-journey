@@ -60,6 +60,7 @@ export function useIntroTimeline({
         const centerLeft = viewportWidth < 768 ? "33.333%" : "40%";
         const centerWidth = viewportWidth < 768 ? "33.334%" : "20%";
         const duration = selectIntroDuration({ reducedMotion, viewportWidth });
+        const exitDuration = viewportWidth < 768 ? 0.2 : 0.75;
 
         const timeline = gsap.timeline({
           defaults: { ease: "power3.inOut" },
@@ -75,8 +76,8 @@ export function useIntroTimeline({
             0.25,
           )
           .set(center, { position: "absolute", left: centerLeft, top: 0, width: centerWidth, height: "100%", zIndex: 3 }, 2.15)
-          .to(sideWindows, { autoAlpha: 0, scale: 0.96, duration: 0.75 }, 2.15)
-          .to(center, { left: 0, width: "100%", duration: Math.max(0.8, duration - 2.15) }, 2.15);
+          .to(sideWindows, { autoAlpha: 0, scale: 0.96, duration: exitDuration }, 2.15)
+          .to(center, { left: 0, width: "100%", duration: Math.max(0.2, duration - 2.15) }, 2.15);
       } catch {
         settle(onFailure);
       }

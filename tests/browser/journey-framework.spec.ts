@@ -1,0 +1,39 @@
+import { expect, test } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "开始旅程" }).click();
+  await expect(page.getByTestId("day-one-heading")).toBeVisible();
+});
+
+test("route overview opens with eight navigable days and closes", async ({ page }) => {
+  await page.getByRole("button", { name: "路线总览" }).click();
+  const dialog = page.getByRole("dialog", { name: "八日路线总览" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("link")).toHaveCount(8);
+  await dialog.getByRole("button", { name: "关闭" }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test("inquiry captures people date and phone before showing receipt", async ({ page }) => {
+  await page.locator("#footprints").scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: /获取私享封顶方案/ }).click();
+  const dialog = page.getByRole("dialog", { name: "私享方案需求" });
+  await dialog.getByText("2 人", { exact: true }).click();
+  await dialog.getByRole("button", { name: "继续" }).click();
+  await dialog.getByLabel("出发日期").fill("2026-09-20");
+  await dialog.getByRole("button", { name: "继续" }).click();
+  await dialog.getByLabel("手机号").fill("13800138000");
+  await dialog.getByRole("button", { name: "提交需求" }).click();
+  await expect(dialog.getByRole("heading", { name: "需求已收到" })).toBeVisible();
+});
+
+test("inquiry cannot advance with missing required information", async ({ page }) => {
+  await page.locator("#footprints").scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: /获取私享封顶方案/ }).click();
+  const dialog = page.getByRole("dialog", { name: "私享方案需求" });
+  await expect(dialog.getByRole("button", { name: "继续" })).toBeDisabled();
+  await dialog.getByText("2 人", { exact: true }).click();
+  await expect(dialog.getByRole("button", { name: "继续" })).toBeEnabled();
+});

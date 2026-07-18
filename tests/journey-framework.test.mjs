@@ -1,0 +1,26 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+test("journey content defines all eight days and replaceable business fields", async () => {
+  const content = await readFile(new URL("../content/siteContent.ts", import.meta.url), "utf8");
+  for (let day = 1; day <= 8; day += 1) assert.match(content, new RegExp(`day: ${day}`));
+  assert.match(content, /companyName: null/);
+  assert.match(content, /contactPhone: null/);
+  assert.match(content, /priceCeiling: null/);
+  assert.match(content, /media:/);
+});
+
+test("complete framework includes route, service, finale, and three-step inquiry", async () => {
+  const experience = await readFile(
+    new URL("../components/journey/JourneyExperience.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(experience, /路线总览/);
+  assert.match(experience, /沿途服务/);
+  assert.match(experience, /八日足迹回顾/);
+  assert.match(experience, /获取私享封顶方案/);
+  assert.match(experience, /人数/);
+  assert.match(experience, /出发日期/);
+  assert.match(experience, /手机号/);
+});
