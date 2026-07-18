@@ -1,0 +1,216 @@
+.journey {
+  --ink: #173f55;
+  --warm-white: #fbf8f1;
+  --sun: #f2b75c;
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  color: var(--ink);
+  background: #d9ecf0;
+}
+
+.scenicStage,
+.dayOne {
+  position: absolute;
+  inset: 0;
+  min-height: 100svh;
+}
+
+.scenicStage {
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: #b9dce6;
+}
+
+.scenicWindow {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  background-position: center;
+  background-size: cover;
+}
+
+.scenicWindow::before,
+.dayOneBackdrop::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    linear-gradient(168deg, transparent 0 54%, rgba(42, 84, 91, 0.34) 54.3% 61%, transparent 61.3%),
+    linear-gradient(14deg, rgba(255, 248, 224, 0.15), rgba(20, 91, 111, 0.14));
+}
+
+.grassland { background: linear-gradient(180deg, #c6e7f2 0 46%, #d7e3c1 46% 70%, #7fa46e 100%); }
+.desert { background: linear-gradient(180deg, #c9e7ed 0 42%, #f2d193 42% 72%, #c9844e 100%); }
+.hero { background: linear-gradient(180deg, #a8dbed 0 42%, #f8e9bf 42% 68%, #83ad73 68% 79%, #536b65 79%); }
+.lake { background: linear-gradient(180deg, #a4d9ef 0 45%, #83c9df 45% 70%, #e9ddad 70% 100%); }
+.culture { background: linear-gradient(180deg, #b9deec 0 43%, #f1c484 43% 63%, #bd7048 63% 100%); }
+
+.scenicStage[data-state="idle"] .scenicWindow:not([data-center-window="true"]) {
+  opacity: 0;
+}
+
+.scenicStage[data-state="idle"] .scenicWindow[data-center-window="true"] {
+  position: absolute;
+  inset: 0;
+}
+
+.sceneLabel {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  color: white;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  opacity: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.softVeil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(251, 248, 241, 0.45), transparent 38% 66%, rgba(255, 242, 211, 0.26));
+}
+
+.heroContent {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(1.5rem, 3vw, 3rem) clamp(1.5rem, 4.5vw, 5rem);
+  color: var(--ink);
+  transition: opacity 300ms ease;
+}
+
+.heroContent[aria-hidden="true"] { opacity: 0; pointer-events: none; }
+
+.brandMark {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: fit-content;
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+}
+
+.brandMountain {
+  display: block;
+  width: 2.75rem;
+  height: 1.4rem;
+  border-bottom: 1px solid currentColor;
+  clip-path: polygon(0 84%, 25% 36%, 40% 62%, 65% 12%, 100% 84%);
+  background: currentColor;
+}
+
+.heroTitleGroup {
+  align-self: center;
+  justify-self: center;
+  width: min(92vw, 70rem);
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 1rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.34em;
+}
+
+.heroTitleGroup h1 {
+  margin: 0;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: clamp(3.4rem, 9vw, 9.5rem);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 0.95;
+  text-shadow: 0 2px 28px rgba(255, 255, 255, 0.35);
+}
+
+.subtitle {
+  margin: clamp(1.25rem, 3vw, 2.5rem) 0 0;
+  font-size: clamp(1rem, 1.55vw, 1.55rem);
+  letter-spacing: 0.24em;
+}
+
+.startButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3rem;
+  min-width: 14rem;
+  margin-top: clamp(1.7rem, 3vw, 2.7rem);
+  padding: 1rem 1.35rem 1rem 1.75rem;
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: 0.14em;
+  border: 1px solid rgba(23, 63, 85, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 207, 117, 0.84);
+  box-shadow: 0 10px 35px rgba(86, 72, 42, 0.13);
+  cursor: pointer;
+  transition: transform 180ms ease, background 180ms ease;
+}
+
+.startButton:hover { transform: translateY(-2px); background: #ffd486; }
+.startButton:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.startButton:disabled { cursor: default; }
+
+.heroFooter,
+.dayOneFooter,
+.dayOneTopline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  letter-spacing: 0.13em;
+}
+
+.scrollHint { writing-mode: horizontal-tb; }
+
+.dayOne {
+  z-index: 3;
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 650ms ease;
+}
+
+.dayOne[data-active="true"] { opacity: 1; pointer-events: auto; }
+
+.dayOneBackdrop { position: absolute; inset: 0; background: linear-gradient(180deg, #a7d9e8 0 46%, #eadba9 46% 68%, #748d6f 68%); }
+.dayOneBackdrop::after { position: absolute; inset: 0; content: ""; background: linear-gradient(90deg, rgba(251,248,241,.88), rgba(251,248,241,.12) 55%, transparent); }
+
+.dayOneTopline,
+.dayOneCopy,
+.dayOneFooter { position: absolute; z-index: 2; left: clamp(1.5rem, 4.5vw, 5rem); right: clamp(1.5rem, 4.5vw, 5rem); }
+.dayOneTopline { top: clamp(1.5rem, 3vw, 3rem); }
+.dayOneCopy { top: 50%; max-width: 34rem; transform: translateY(-48%); }
+.dayOneCopy > p:first-child { color: #d7863d; letter-spacing: .28em; }
+.dayOneCopy h2 { margin: .7rem 0 1rem; font-family: "Songti SC", "STSong", serif; font-size: clamp(3rem, 7vw, 6.8rem); font-weight: 400; outline: none; }
+.dayOneCopy h3 { margin: 0 0 1.5rem; font-family: "Songti SC", "STSong", serif; font-size: clamp(1.15rem, 2vw, 1.75rem); font-weight: 400; }
+.dayOneBody { max-width: 28rem; line-height: 2; }
+.dayOneFooter { bottom: clamp(1.5rem, 3vw, 3rem); }
+
+@media (max-width: 767px) {
+  .scenicStage { grid-template-columns: repeat(3, 1fr); }
+  .scenicWindow:first-child,
+  .scenicWindow:last-of-type { display: none; }
+  .heroContent { padding: 1.25rem; }
+  .heroTitleGroup h1 { font-size: clamp(3.2rem, 17vw, 5.4rem); letter-spacing: 0.02em; }
+  .subtitle { font-size: .9rem; letter-spacing: .15em; }
+  .startButton { min-width: 12.5rem; gap: 2rem; }
+  .heroFooter { align-items: flex-end; }
+  .scrollHint { max-width: 6rem; text-align: right; line-height: 1.6; }
+  .dayOneCopy { top: auto; bottom: 8rem; transform: none; }
+  .dayOneBackdrop::after { background: linear-gradient(0deg, rgba(251,248,241,.94), rgba(251,248,241,.08) 72%); }
+  .dayOneFooter span:last-child { max-width: 9rem; text-align: right; line-height: 1.6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroContent,
+  .dayOne,
+  .startButton { transition: none; }
+}
