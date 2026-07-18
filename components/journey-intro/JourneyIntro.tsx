@@ -33,7 +33,9 @@ export function JourneyIntro() {
   });
 
   useEffect(() => {
-    if (state === "day-1-ready") dayOneHeading.current?.focus();
+    if (state !== "day-1-ready") return;
+    const frame = requestAnimationFrame(() => dayOneHeading.current?.focus());
+    return () => cancelAnimationFrame(frame);
   }, [state]);
 
   return (

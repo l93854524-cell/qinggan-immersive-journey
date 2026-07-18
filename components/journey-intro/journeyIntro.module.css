@@ -201,8 +201,8 @@
 
 @media (max-width: 767px) {
   .scenicStage { grid-template-columns: repeat(3, 1fr); }
-  .scenicWindow:first-child,
-  .scenicWindow:last-of-type { display: none; }
+  .scenicWindow[data-window-index="0"],
+  .scenicWindow[data-window-index="4"] { display: none; }
   .heroContent { padding: 1.25rem; }
   .heroTitleGroup h1 { font-size: clamp(3.2rem, 17vw, 5.4rem); letter-spacing: 0.02em; }
   .subtitle { font-size: .9rem; letter-spacing: .15em; }
