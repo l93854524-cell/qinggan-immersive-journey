@@ -23,4 +23,10 @@ test("complete framework includes route, service, finale, and three-step inquiry
   assert.match(experience, /人数/);
   assert.match(experience, /出发日期/);
   assert.match(experience, /手机号/);
+  assert.match(experience, /只需手机号/);
+  assert.match(experience, /正式方案/);
+  assert.match(experience, /确认方案/);
+  assert.match(experience, /付款结果以后端记录为准/);
+  assert.match(experience, /playsInline autoPlay/);
+  assert.match(experience, /scrollIntoView/);
 });

@@ -6,6 +6,8 @@
 .nav button,.nav a { color: inherit; font: inherit; text-decoration: none; border: 0; background: none; cursor: pointer; }
 .chapter { position: relative; min-height: 100svh; overflow: hidden; }
 .mediaPlaceholder { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.56); letter-spacing: .28em; background: var(--scene); }
+.chapterVideo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.mediaPlaceholder[style] span { display:none; }
 .mediaPlaceholder::before { position:absolute; inset:0; content:""; background: linear-gradient(155deg,transparent 0 48%,rgba(51,83,78,.35) 48.5% 59%,transparent 60%),linear-gradient(25deg,rgba(255,255,255,.08),rgba(27,71,84,.12)); }
 .mediaPlaceholder span { position: relative; padding: .6rem .9rem; font-size: .58rem; border: 1px solid rgba(255,255,255,.25); }
 .river { --scene: linear-gradient(180deg,#acddec 0 43%,#e8d9a9 43% 68%,#78927a 68%); }
@@ -74,4 +76,13 @@
 .formActions button { padding:.9rem 1.5rem; color:inherit; font:inherit; border:1px solid rgba(23,63,85,.16); border-radius:999px; background:#f4c76f; cursor:pointer; }
 .formActions button:disabled { opacity:.42; cursor:not-allowed; }
 .receipt ol { margin:2rem 0; padding-left:1.4rem; line-height:2.2; }
+.receipt>button,.formalPlan>button,.payment button { padding:.85rem 1.3rem; color:inherit; border:1px solid rgba(23,63,85,.16); border-radius:999px; background:#f3c56e; cursor:pointer; }
+.formalPlan { margin-top:2rem; padding:1.5rem; background:#f1eee6; }
+.formalPlan h3,.payment h3 { font-family:"Songti SC",serif; font-size:1.7rem; font-weight:400; }
+.formalPlan dl>div { display:grid; grid-template-columns:8rem 1fr; gap:1rem; padding:1rem 0; border-bottom:1px solid rgba(23,63,85,.1); }
+.formalPlan dt { font-weight:700; }
+.formalPlan dd { margin:0; color:#60747c; }
+.formalPlan button:disabled,.payment button:disabled { opacity:.45; cursor:not-allowed; }
+.payment { margin-top:1.5rem; padding-top:1rem; border-top:1px solid rgba(23,63,85,.12); }
+.payment small { display:block; margin-top:.8rem; color:#687b82; }
 @media(max-width:767px){.nav nav a,.nav nav button:nth-child(2){display:none}.nav nav{gap:.8rem}.chapterVeil{background:linear-gradient(0deg,rgba(251,248,241,.96),rgba(251,248,241,.06) 76%)}.chapterCopy{top:auto;right:1.5rem;bottom:6.5rem;width:auto;transform:none}.chapterCount{top:7rem}.chapterFooter{font-size:.62rem}.chapterFooter span:last-child{max-width:9rem;text-align:right}.serviceStrip{grid-template-columns:1fr 1fr}.conversion{grid-template-columns:1fr;gap:2rem}.routeLayout{grid-template-columns:1fr}.routeMap{min-height:18rem}.serviceDetails{grid-template-columns:1fr}.choices{grid-template-columns:1fr 1fr}.overlayBackdrop{padding:0}.overlay{width:100%;border-radius:0}.timeline{margin-right:-1.5rem;margin-left:-1.5rem}.footprints{text-align:left}}

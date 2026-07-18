@@ -24,7 +24,9 @@ export function ScenicWindows({ state, windowRefs, centerRef }: ScenicWindowsPro
           data-center-window={scene.role === "hero" ? "true" : undefined}
           data-window-index={index}
           key={scene.id}
+          style={scene.media?.type === "image" ? { backgroundImage: `url(${scene.media.src})` } : undefined}
         >
+          {scene.media?.type === "video" && <video className={styles.sceneVideo} src={scene.media.src} poster={scene.media.poster} autoPlay muted loop playsInline />}
           <span className={styles.sceneLabel}>{scene.label}</span>
         </div>
       ))}

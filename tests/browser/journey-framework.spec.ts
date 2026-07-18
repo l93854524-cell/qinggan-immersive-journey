@@ -8,12 +8,54 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("route overview opens with eight navigable days and closes", async ({ page }) => {
-  await page.getByRole("button", { name: "路线总览" }).click();
+  const routeButton = page.getByRole("button", { name: "路线总览" });
+  await routeButton.click();
   const dialog = page.getByRole("dialog", { name: "八日路线总览" });
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "关闭" })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.locator(":focus")).toHaveCount(1);
   await expect(dialog.getByRole("link")).toHaveCount(8);
-  await dialog.getByRole("button", { name: "关闭" }).click();
+  await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+  await expect(routeButton).toBeFocused();
+
+  await routeButton.click();
+  await page.getByRole("dialog", { name: "八日路线总览" }).getByRole("link", { name: /DAY 04/ }).click();
+  await expect(page.getByRole("dialog", { name: "八日路线总览" })).toBeHidden();
+  await expect(page.locator("#day-4")).toBeInViewport();
+});
+
+test("inquiry keeps earlier answers after closing and reopening", async ({ page }) => {
+  await page.locator("#footprints").scrollIntoViewIfNeeded();
+  const trigger = page.getByRole("button", { name: /获取私享封顶方案/ });
+  await trigger.click();
+  let dialog = page.getByRole("dialog", { name: "私享方案需求" });
+  await dialog.getByText("2 人", { exact: true }).click();
+  await dialog.getByRole("button", { name: "继续" }).click();
+  await dialog.getByLabel("出发日期").fill("2026-09-20");
+  await dialog.getByRole("button", { name: "继续" }).click();
+  await dialog.getByRole("button", { name: "关闭" }).click();
+  await trigger.click();
+  dialog = page.getByRole("dialog", { name: "私享方案需求" });
+  await dialog.getByLabel("手机号").fill("13800138000");
+  await dialog.getByRole("button", { name: "上一步" }).click();
+  await expect(dialog.getByLabel("出发日期")).toHaveValue("2026-09-20");
+});
+
+test("handbook phone prefills the private inquiry", async ({ page }) => {
+  await page.locator("#footprints").scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: /领取完整八日路线手册/ }).click();
+  const handbook = page.getByRole("dialog", { name: "领取八日路线手册" });
+  await handbook.getByLabel("手机号").fill("13800138000");
+  await handbook.getByRole("button", { name: "关闭" }).click();
+  await page.getByRole("button", { name: /获取私享封顶方案/ }).click();
+  const inquiry = page.getByRole("dialog", { name: "私享方案需求" });
+  await inquiry.getByText("2 人", { exact: true }).click();
+  await inquiry.getByRole("button", { name: "继续" }).click();
+  await inquiry.getByLabel("出发日期").fill("2026-09-20");
+  await inquiry.getByRole("button", { name: "继续" }).click();
+  await expect(inquiry.getByLabel("手机号")).toHaveValue("13800138000");
 });
 
 test("inquiry captures people date and phone before showing receipt", async ({ page }) => {
