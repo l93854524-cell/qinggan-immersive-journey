@@ -13,9 +13,11 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "@react-three/drei": "latest",
     "@react-three/fiber": "latest",
     "@react-three/postprocessing": "latest",
+    "gsap": "^3.15.0",
     "leva": "latest",
     "next": "latest",
     "postprocessing": "latest",

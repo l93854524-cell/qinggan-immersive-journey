@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import type { IntroState } from "./types";
 import styles from "./journeyIntro.module.css";
 
@@ -8,13 +9,14 @@ interface IntroHeroProps {
     subtitle: string;
     startLabel: string;
   };
+  copyRef: RefObject<HTMLDivElement | null>;
 }
 
-export function IntroHero({ state, onStart, copy }: IntroHeroProps) {
+export function IntroHero({ state, onStart, copy, copyRef }: IntroHeroProps) {
   const active = state === "idle";
 
   return (
-    <div className={styles.heroContent} data-intro-copy aria-hidden={!active}>
+    <div ref={copyRef} className={styles.heroContent} data-intro-copy aria-hidden={!active}>
       <div className={styles.brandMark} aria-label="品牌标识待补充">
         <span className={styles.brandMountain} aria-hidden="true" />
         <span>青甘大环线</span>

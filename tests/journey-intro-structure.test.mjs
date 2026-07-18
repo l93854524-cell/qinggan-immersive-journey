@@ -32,3 +32,21 @@ test("scene media is configuration-driven", async () => {
   assert.match(scenes, /lake/);
   assert.match(scenes, /culture/);
 });
+
+test("the port keeps MIT attribution and isolates GSAP in one hook", async () => {
+  const hook = await readFile(
+    new URL("../components/journey-intro/useIntroTimeline.ts", import.meta.url),
+    "utf8",
+  );
+  const license = await readFile(
+    new URL(
+      "../public/vendor/codrops-fullscreen-clip-effect-LICENSE.txt",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  assert.match(hook, /useGSAP/);
+  assert.match(hook, /onFailure/);
+  assert.match(license, /MIT License/);
+  assert.match(license, /codrops\/FullscreenClipEffect/);
+});

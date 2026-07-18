@@ -1,16 +1,23 @@
+import type { RefObject } from "react";
 import { scenicScenes } from "./scenes";
 import type { IntroState } from "./types";
 import styles from "./journeyIntro.module.css";
 
 interface ScenicWindowsProps {
   state: IntroState;
+  windowRefs: RefObject<Array<HTMLDivElement | null>>;
+  centerRef: RefObject<HTMLDivElement | null>;
 }
 
-export function ScenicWindows({ state }: ScenicWindowsProps) {
+export function ScenicWindows({ state, windowRefs, centerRef }: ScenicWindowsProps) {
   return (
     <div className={styles.scenicStage} data-state={state} aria-hidden="true">
       {scenicScenes.map((scene, index) => (
         <div
+          ref={(node) => {
+            windowRefs.current[index] = node;
+            if (scene.role === "hero") centerRef.current = node;
+          }}
           className={`${styles.scenicWindow} ${styles[scene.fallbackClass]}`}
           data-testid="scenic-window"
           data-scene={scene.id}

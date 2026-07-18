@@ -56,6 +56,11 @@
   inset: 0;
 }
 
+.scenicStage[data-state="transitioning"] .sceneLabel {
+  opacity: 0.82;
+  transition: opacity 500ms ease 900ms;
+}
+
 .sceneLabel {
   position: absolute;
   bottom: 2rem;
