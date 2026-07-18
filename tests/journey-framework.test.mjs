@@ -30,3 +30,18 @@ test("complete framework includes route, service, finale, and three-step inquiry
   assert.match(experience, /playsInline autoPlay/);
   assert.match(experience, /scrollIntoView/);
 });
+
+test("journey uses the selected Codrops motion vocabulary instead of generic chapters", async () => {
+  const [experience, cinemaHook, provenance] = await Promise.all([
+    readFile(new URL("../components/journey/JourneyExperience.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/journey/useJourneyCinema.ts", import.meta.url), "utf8"),
+    readFile(new URL("../public/vendor/codrops-journey-motion-LICENSE.txt", import.meta.url), "utf8"),
+  ]);
+  assert.match(experience, /cinemaFrame/);
+  assert.match(experience, /memoryRail/);
+  assert.match(experience, /repeatingFrames/);
+  assert.match(cinemaHook, /ScrollTrigger/);
+  assert.match(cinemaHook, /prefers-reduced-motion/);
+  assert.match(provenance, /codrops\/ScrollTextMotion/);
+  assert.match(provenance, /codrops\/RepeatingImageTransition/);
+});

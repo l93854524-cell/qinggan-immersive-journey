@@ -26,6 +26,13 @@ test("route overview opens with eight navigable days and closes", async ({ page 
   await expect(page.locator("#day-4")).toBeInViewport();
 });
 
+test("journey frames keep a visible memory rail instead of repeated cards", async ({ page }) => {
+  const dayOne = page.locator("#day-1");
+  await expect(dayOne.locator("[data-memory-rail]")).toBeVisible();
+  await expect(dayOne.locator("[data-memory-rail] span")).toHaveCount(4);
+  await expect(dayOne.getByText("声音 · 静音")).toBeVisible();
+});
+
 test("inquiry keeps earlier answers after closing and reopening", async ({ page }) => {
   await page.locator("#footprints").scrollIntoViewIfNeeded();
   const trigger = page.getByRole("button", { name: /获取私享封顶方案/ });

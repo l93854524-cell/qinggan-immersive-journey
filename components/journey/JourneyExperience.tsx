@@ -4,6 +4,7 @@ import type { RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 import { businessProfile, journeyDays, pricingProfile, serviceProof } from "@/content/siteContent";
 import styles from "./journeyExperience.module.css";
+import { useJourneyCinema, useRouteLineDraw } from "./useJourneyCinema";
 
 interface JourneyExperienceProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -20,6 +21,10 @@ export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const overlayRef = useRef<HTMLElement>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
+  const cinemaRootRef = useRef<HTMLDivElement>(null);
+  const routePathRef = useRef<SVGPathElement>(null);
+  useJourneyCinema(cinemaRootRef);
+  useRouteLineDraw(overlay === "route", routePathRef);
   const openOverlay = (next: Exclude<Overlay, null>, trigger: HTMLElement) => {
     lastTriggerRef.current = trigger;
     setOverlay(next);
@@ -51,7 +56,7 @@ export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
   }, [overlay]);
 
   return (
-    <div className={styles.experience}>
+    <div ref={cinemaRootRef} className={styles.experience}>
       <header className={styles.nav}>
         <a href="#day-1" className={styles.logo}>青甘大环线 <small>QINGGAN LOOP</small></a>
         <nav aria-label="旅程控制">
@@ -62,24 +67,26 @@ export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
         </nav>
       </header>
 
+      <main>
       {journeyDays.map((item, index) => (
-        <section id={`day-${item.day}`} className={`${styles.chapter} ${styles[item.tone]}`} key={item.day}>
-          <div className={styles.mediaPlaceholder} role="img" aria-label={item.media.alt} style={item.media.image ? { backgroundImage: `url(${item.media.image})` } : undefined}>
-            {item.media.video && <video className={styles.chapterVideo} src={item.media.video} poster={item.media.image ?? undefined} muted loop playsInline autoPlay />}
-            <span>MEDIA SLOT {String(item.day).padStart(2, "0")}</span>
-          </div>
-          <div className={styles.chapterVeil} />
-          <div className={styles.chapterCount}>{String(item.day).padStart(2, "0")} <i>/ 08</i></div>
-          <div className={styles.chapterCopy}>
-            <p>DAY {String(item.day).padStart(2, "0")}</p>
-            {index === 0 ? <h2 ref={headingRef} tabIndex={-1} data-testid="day-one-heading">{item.place} · 启程</h2> : <h2>{item.place}</h2>}
-            <h3>{item.title}</h3>
-            <p>{item.note}</p>
-            <button type="button" onClick={(event) => openOverlay("service", event.currentTarget)}>了解今日体验亮点 <span>→</span></button>
-          </div>
-          <div className={styles.chapterFooter}>
-            <span>声音 · 静音</span>
-            <span>{index < journeyDays.length - 1 ? `下一站 · ${journeyDays[index + 1].place}` : "继续 · 八日足迹"}</span>
+        <section id={`day-${item.day}`} data-cinema-frame className={`${styles.cinemaFrame} ${styles[item.tone]}`} key={item.day}>
+          <div className={styles.cinemaSticky}>
+            <div className={styles.cinemaMedia} role="img" aria-label={item.media.alt} style={item.media.image ? { backgroundImage: `url(${item.media.image})` } : undefined}>
+              {item.media.video && <video className={styles.chapterVideo} src={item.media.video} poster={item.media.image ?? undefined} muted loop playsInline autoPlay />}
+            </div>
+            <div className={styles.cinemaVeil} />
+            <div data-cinema-copy className={styles.cinemaCopy}>
+              <p data-cinema-line className={styles.dayMarker}>Day {String(item.day).padStart(2, "0")} <i>of 08</i></p>
+              {index === 0 ? <h2 data-cinema-line ref={headingRef} tabIndex={-1} data-testid="day-one-heading">{item.place}<span>启程</span></h2> : <h2 data-cinema-line>{item.place}</h2>}
+              <h3 data-cinema-line>{item.title}</h3>
+              <p data-cinema-line className={styles.cinemaNote}>{item.note}</p>
+              <button data-cinema-line type="button" onClick={(event) => openOverlay("service", event.currentTarget)}>沿途的这一刻 <span>→</span></button>
+            </div>
+            <div data-memory-rail className={styles.memoryRail} aria-label={`第 ${item.day} 天体验记忆`}>
+              <em>声音 · 静音</em>
+              {Array.from({ length: 4 }, (_, memoryIndex) => <span key={memoryIndex} className={memoryIndex === 1 ? styles.memoryActive : undefined}><i>{String(memoryIndex + 1).padStart(2, "0")}</i></span>)}
+              <p>{index < journeyDays.length - 1 ? `下一站 ${journeyDays[index + 1].place}` : "下一幕 八日足迹"}</p>
+            </div>
           </div>
         </section>
       ))}
@@ -88,8 +95,8 @@ export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
         <p className={styles.kicker}>THE JOURNEY, REMEMBERED</p>
         <h2>八日足迹回顾</h2>
         <p>好风景，值得用心感受；好旅程，值得慢慢收藏。</p>
-        <div className={styles.timeline}>
-          {journeyDays.map((item) => <a href={`#day-${item.day}`} key={item.day}><b>DAY {String(item.day).padStart(2, "0")}</b><span>{item.place}</span></a>)}
+        <div className={styles.filmStrip}>
+          {journeyDays.map((item) => <a href={`#day-${item.day}`} key={item.day}><span className={styles[`film${item.tone}`]} /><b>Day {String(item.day).padStart(2, "0")}</b><strong>{item.place}</strong></a>)}
         </div>
         <div className={styles.serviceStrip}>
           {serviceProof.map((item) => <div key={item.title}><i>{item.icon}</i><b>{item.title}</b><span>{item.body}</span></div>)}
@@ -110,12 +117,13 @@ export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
           {businessProfile.companyName ?? "[公司名称待补充]"} · {businessProfile.contactPhone ?? "[联系电话待补充]"}
         </p>
       </section>
+      </main>
 
       {overlay && (
         <div className={styles.overlayBackdrop} role="presentation" onMouseDown={(event) => event.target === event.currentTarget && closeOverlay()}>
           <section ref={overlayRef} className={styles.overlay} role="dialog" aria-modal="true" aria-label={overlay === "route" ? "八日路线总览" : overlay === "service" ? "沿途服务说明" : overlay === "handbook" ? "领取八日路线手册" : "私享方案需求"}>
             <button ref={closeButtonRef} className={styles.close} type="button" onClick={() => closeOverlay()} aria-label="关闭">×</button>
-            {overlay === "route" && <RouteOverview onNavigate={navigateToDay} />}
+            {overlay === "route" && <RouteOverview onNavigate={navigateToDay} routePathRef={routePathRef} />}
             {overlay === "service" && <ServiceDetails />}
             {overlay === "handbook" && <HandbookForm phone={inquiryData.phone} setPhone={(phone) => setInquiryData((current) => ({ ...current, phone }))} />}
             {overlay === "inquiry" && <InquiryFlow step={formStep} setStep={setFormStep} submitted={submitted} setSubmitted={setSubmitted} data={inquiryData} setData={setInquiryData} />}
@@ -126,12 +134,12 @@ export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
   );
 }
 
-function RouteOverview({ onNavigate }: { onNavigate: (day: number) => void }) {
-  return <><p className={styles.kicker}>ROUTE OVERVIEW</p><h2>八日行程总览</h2><div className={styles.routeLayout}><div className={styles.routeMap}><svg viewBox="0 0 520 600" aria-label="八日环线路线示意图"><path d="M90 90 C80 210 170 230 150 340 S230 520 335 485 S445 350 390 240 S300 80 210 105" /><circle cx="90" cy="90" r="9" /><circle cx="150" cy="340" r="9" /><circle cx="335" cy="485" r="9" /><circle cx="390" cy="240" r="9" /><circle cx="210" cy="105" r="9" /></svg><span>真实路线坐标将在资料确认后替换</span></div><div className={styles.routeList}>{journeyDays.map((item) => <a href={`#day-${item.day}`} onClick={(event) => { event.preventDefault(); onNavigate(item.day); }} key={item.day}><b>DAY {String(item.day).padStart(2, "0")}</b><span>{item.place}</span><i>→</i></a>)}</div></div></>;
+function RouteOverview({ onNavigate, routePathRef }: { onNavigate: (day: number) => void; routePathRef: RefObject<SVGPathElement | null> }) {
+  return <><p className={styles.kicker}>ROUTE OVERVIEW</p><h2>八日行程总览</h2><div className={styles.routeLayout}><div className={styles.routeMap}><svg viewBox="0 0 520 600" aria-label="八日环线路线示意图"><path ref={routePathRef} className={styles.routePath} d="M90 90 C80 210 170 230 150 340 S230 520 335 485 S445 350 390 240 S300 80 210 105" /><circle cx="90" cy="90" r="9" /><circle cx="150" cy="340" r="9" /><circle cx="335" cy="485" r="9" /><circle cx="390" cy="240" r="9" /><circle cx="210" cy="105" r="9" /></svg><span>真实路线坐标将在资料确认后替换</span></div><div className={styles.routeList}>{journeyDays.map((item) => <a href={`#day-${item.day}`} onClick={(event) => { event.preventDefault(); onNavigate(item.day); }} key={item.day}><b>DAY {String(item.day).padStart(2, "0")}</b><span>{item.place}</span><i>→</i></a>)}</div></div></>;
 }
 
 function ServiceDetails() {
-  return <><p className={styles.kicker}>SERVICE, IN CONTEXT</p><h2>服务不是口号，它发生在沿途</h2><div className={styles.serviceDetails}>{serviceProof.map((item) => <article key={item.title}><i>{item.icon}</i><div><h3>{item.title}</h3><p>{item.body}</p></div></article>)}</div><p className={styles.condition}>具体车辆、酒店、门票、天气和开放条件以正式方案为准。</p></>;
+  return <><p className={styles.kicker}>SERVICE, IN CONTEXT</p><h2>服务不是口号，它发生在沿途</h2><div className={styles.repeatingFrames} aria-hidden="true"><span /><span /><span /><span /></div><div className={styles.serviceDetails}>{serviceProof.map((item) => <article key={item.title}><i>{item.icon}</i><div><h3>{item.title}</h3><p>{item.body}</p></div></article>)}</div><p className={styles.condition}>具体车辆、酒店、门票、天气和开放条件以正式方案为准。</p></>;
 }
 
 function HandbookForm({ phone, setPhone }: { phone: string; setPhone: (value: string) => void }) {

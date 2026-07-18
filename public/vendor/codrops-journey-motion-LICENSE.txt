@@ -1,0 +1,18 @@
+Journey motion source record
+
+This website adapts motion ideas from the following MIT-licensed Codrops demos.
+The implementation is local React and GSAP code; no upstream images, fonts,
+navigation, smooth-scroll behavior, grid layout, or demo content is included.
+
+1. Codrops ScrollTextMotion
+   https://github.com/codrops/ScrollTextMotion
+   https://tympanus.net/Development/ScrollTextMotion/
+   Used for: scroll-triggered typographic entrance and position changes.
+
+2. Codrops RepeatingImageTransition
+   https://github.com/codrops/RepeatingImageTransition
+   https://tympanus.net/codrops/2025/01/14/creating-a-repeating-image-transition-effect-with-gsap/
+   Used for: short, repeated-frame image-reveal language in journey detail layers.
+
+Both upstream repositories declare the MIT License. Their respective LICENSE
+files remain the authoritative license texts.
