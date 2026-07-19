@@ -95,3 +95,27 @@ test("inquiry cannot advance with missing required information", async ({ page }
   await dialog.getByText("2 人", { exact: true }).click();
   await expect(dialog.getByRole("button", { name: "继续" })).toBeEnabled();
 });
+
+test("memory film uses Embla, opens the real day album contract and restores focus", async ({ page }) => {
+  await page.locator("#footprints").scrollIntoViewIfNeeded();
+  const film = page.getByTestId("memory-film");
+  await expect(film).toHaveAttribute("data-embla-memory", "true");
+  await expect(film.getByRole("button", { name: /打开 Day/ })).toHaveCount(8);
+  const dayFour = film.getByRole("button", { name: /打开 Day 04/ });
+  await dayFour.click();
+  const album = page.getByRole("dialog", { name: "Day 04 日内相册" });
+  await expect(album).toBeVisible();
+  await expect(album.locator('[data-media-workstation="memory-album"]')).toHaveCount(4);
+  await album.getByRole("button", { name: "关闭相册" }).click();
+  await expect(dayFour).toBeFocused();
+});
+
+test("route and service layers expose their adopted open-source motion contracts", async ({ page }) => {
+  await page.getByRole("button", { name: "路线总览" }).click();
+  await expect(page.getByTestId("route-atlas")).toHaveAttribute("data-open-source", "fullscreen-clip animejs embla");
+  await page.keyboard.press("Escape");
+  await page.locator("#footprints").scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: /了解沿途服务/ }).click();
+  await expect(page.locator('[data-open-source="repeating-image-transition"]')).toBeVisible();
+  await expect(page.locator('[data-media-workstation="service-evidence"]')).toBeVisible();
+});

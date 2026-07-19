@@ -10,6 +10,7 @@ import styles from "./journeyExperience.module.css";
 import { useDualDayTransition, useJourneyCinema } from "./useJourneyCinema";
 import { PhotoRail } from "./PhotoRail";
 import { usePhotoSelection } from "./usePhotoSelection";
+import { MemoryFilm } from "./MemoryFilm";
 
 interface JourneyExperienceProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -121,9 +122,7 @@ export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
         <p className={styles.kicker}>THE JOURNEY, REMEMBERED</p>
         <h2>八日足迹回顾</h2>
         <p>好风景，值得用心感受；好旅程，值得慢慢收藏。</p>
-        <div className={styles.filmStrip}>
-          {journeyDays.map((item) => <a href={`#day-${item.day}`} key={item.day}><span className={styles[`film${item.tone}`]} /><b>Day {String(item.day).padStart(2, "0")}</b><strong>{item.place}</strong></a>)}
-        </div>
+        <MemoryFilm />
         <div className={styles.serviceStrip}>
           {serviceProof.map((item) => <div key={item.title}><i>{item.icon}</i><b>{item.title}</b><span>{item.body}</span></div>)}
         </div>
@@ -183,7 +182,7 @@ function RouteAtlas({ onNavigate }: { onNavigate: (day: number) => void }) {
     emblaApi?.scrollTo(index);
   };
 
-  return <section className={styles.routeAtlas} data-testid="route-atlas" data-active-day={activeDay}>
+  return <section className={styles.routeAtlas} data-testid="route-atlas" data-open-source="fullscreen-clip animejs embla" data-active-day={activeDay}>
     <div className={styles.routeAtlasHeading}>
       <p className={styles.kicker}>ROUTE ATLAS · 08 DAYS</p>
       <h2>八日行程图册</h2>
@@ -244,7 +243,7 @@ function useRouteGeometryMotion(
 }
 
 function ServiceDetails() {
-  return <><p className={styles.kicker}>SERVICE, IN CONTEXT</p><h2>服务不是口号，它发生在沿途</h2><div className={styles.repeatingFrames} aria-hidden="true"><span /><span /><span /><span /></div><div className={styles.serviceDetails}>{serviceProof.map((item) => <article key={item.title}><i>{item.icon}</i><div><h3>{item.title}</h3><p>{item.body}</p></div></article>)}</div><p className={styles.condition}>具体车辆、酒店、门票、天气和开放条件以正式方案为准。</p></>;
+  return <><p className={styles.kicker}>SERVICE, IN CONTEXT</p><h2>服务不是口号，它发生在沿途</h2><div className={styles.repeatingFrames} data-open-source="repeating-image-transition"><span /><span /><span /><span><MediaWorkstation workstation="service-evidence" label="服务证据 · 真实沿途场景" need="独立用车、行驶、抵达协调或真实用餐记录" use="服务说明唯一一次层叠展开" composition="真实记录感；不出现无法兑现的车型、酒店或人物" /></span></div><div className={styles.serviceDetails}>{serviceProof.map((item) => <article key={item.title}><i>{item.icon}</i><div><h3>{item.title}</h3><p>{item.body}</p></div></article>)}</div><p className={styles.condition}>具体车辆、酒店、门票、天气和开放条件以正式方案为准。</p></>;
 }
 
 function HandbookForm({ phone, setPhone }: { phone: string; setPhone: (value: string) => void }) {
