@@ -20,6 +20,7 @@
     "animejs": "^4.5.0",
     "cn-fontsource-source-han-sans-sc-vf": "^1.0.10",
     "cn-fontsource-source-han-serif-sc-vf": "^1.0.9",
+    "countup.js": "^2.10.1",
     "embla-carousel-react": "^8.6.0",
     "gsap": "^3.15.0",
     "leva": "latest",

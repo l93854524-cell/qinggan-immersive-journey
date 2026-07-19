@@ -11,6 +11,7 @@ import { useDualDayTransition, useJourneyCinema } from "./useJourneyCinema";
 import { PhotoRail } from "./PhotoRail";
 import { usePhotoSelection } from "./usePhotoSelection";
 import { MemoryFilm } from "./MemoryFilm";
+import { GuideNote, JourneyHud, JourneyRetrospect, RoadWindow } from "./RoadExperience";
 
 interface JourneyExperienceProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -19,6 +20,14 @@ interface JourneyExperienceProps {
 type Overlay = "route" | "service" | "handbook" | "inquiry" | null;
 type InquiryData = { people: string; date: string; phone: string };
 type JourneyDay = typeof journeyDays[number];
+const guideNotes: Record<string, string> = {
+  departure: "从兰州开始，熟悉的城市节奏会慢慢退到身后。",
+  "northwest-first-sight": "丹霞的颜色会跟着当天光线改变，慢一点看。",
+  "time-deepens": "洞窟选择与进入时间，以实际预约和开放安排为准。",
+  "changing-window": "今天路很长，真正的风景有很大一部分发生在车窗外。",
+  "slow-down": "盐湖倒影和湖面状态都由当天的风与天气决定。",
+  "return-home": "最后一段路适合回看，不急着马上进入下一张清单。",
+};
 
 function JourneyChapter({ items, index, headingRef }: { items: readonly JourneyDay[]; index: number; headingRef: RefObject<HTMLHeadingElement | null> }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -34,7 +43,7 @@ function JourneyChapter({ items, index, headingRef }: { items: readonly JourneyD
   const nextStory = storyBlocks[index + 1];
   const nextPlace = nextStory ? journeyDays.find((day) => day.storyBlock === nextStory.id)?.place : null;
 
-  return <section ref={sectionRef} id={`day-${items[0].day}`} data-cinema-frame data-dual-day={items.length > 1 || undefined} data-active-day={item.day} data-selected-moment={activeMoment} className={`${styles.cinemaFrame} ${styles[item.tone]}`}>
+  return <section ref={sectionRef} id={`day-${items[0].day}`} data-cinema-frame data-road-action={items.length > 1 ? "cinematic-handoff" : undefined} data-dual-day={items.length > 1 || undefined} data-active-day={item.day} data-selected-moment={activeMoment} className={`${styles.cinemaFrame} ${styles[item.tone]}`}>
     {items.slice(1).map((day) => <span className={styles.dayAnchor} id={`day-${day.day}`} key={day.day} />)}
     <div className={styles.cinemaSticky}>
       <div data-cinema-media className={`${styles.cinemaMedia} ${styles[`moment${activeMoment}`]}`} role="img" aria-label={`${item.media.alt}：${item.moments[activeMoment].alt}`} style={mediaStyle}>
@@ -52,6 +61,7 @@ function JourneyChapter({ items, index, headingRef }: { items: readonly JourneyD
           {item.anchors.map((anchor) => <button type="button" key={anchor.label} onPointerEnter={() => selection.preview(anchor.moment)} onPointerLeave={selection.clearPreview} onFocus={() => selection.preview(anchor.moment)} onClick={() => { selection.lock(anchor.moment); if ("condition" in anchor && anchor.condition) setActiveCondition(item.conditions[0] ?? null); }}>{anchor.label}</button>)}
         </div>}
         {activeCondition && <aside className={styles.conditionNote}><span>沿途说明</span><p>{activeCondition}</p><button type="button" onClick={() => setActiveCondition(null)}>收起说明</button></aside>}
+        <GuideNote>{guideNotes[item.storyBlock]}</GuideNote>
       </div>
       <div data-memory-rail data-chapter-gallery className={styles.chapterGallery} aria-label={`第 ${item.day} 天画面选择`}>
         <PhotoRail key={item.day} day={item.day} moments={item.moments} activeIndex={selection.activeIndex} lockedIndex={selection.lockedIndex} onPreview={(index) => index === null ? selection.clearPreview() : selection.preview(index)} onLock={selection.lock} onMove={selection.move} />
@@ -111,11 +121,13 @@ export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
           <span aria-label="声音当前为静音">静音 ◌</span>
         </nav>
       </header>
+      <JourneyHud />
 
       <main>
       {storyBlocks.map((story, index) => {
         const items = journeyDays.filter((day) => day.storyBlock === story.id);
-        return <JourneyChapter items={items} index={index} headingRef={headingRef} key={story.id} />;
+        const roadWindow = index === 1 ? <RoadWindow id="路上窗口 A" need="兰州至祁连山、张掖方向的公路与地貌" /> : index === 3 ? <RoadWindow id="路上窗口 B" need="当金山至柴达木的长途车窗" /> : index === 4 ? <RoadWindow id="路上窗口 C" need="茶卡至青海湖的盐湖、水面、草原或沿湖公路" /> : null;
+        return <div className={styles.storySequence} key={story.id}>{roadWindow}<JourneyChapter items={items} index={index} headingRef={headingRef} /></div>;
       })}
 
       <section id="footprints" className={styles.footprints}>
@@ -127,6 +139,8 @@ export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
           {serviceProof.map((item) => <div key={item.title}><i>{item.icon}</i><b>{item.title}</b><span>{item.body}</span></div>)}
         </div>
       </section>
+
+      <JourneyRetrospect />
 
       <section className={styles.conversion}>
         <div>

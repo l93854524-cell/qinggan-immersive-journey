@@ -119,3 +119,16 @@ test("route and service layers expose their adopted open-source motion contracts
   await expect(page.locator('[data-open-source="repeating-image-transition"]')).toBeVisible();
   await expect(page.locator('[data-media-workstation="service-evidence"]')).toBeVisible();
 });
+
+test("all six road actions are present and mapped to their required open-source implementations", async ({ page }) => {
+  await expect(page.locator('[data-road-action="micro-route"]')).toHaveAttribute("data-open-source", "animejs");
+  await expect(page.locator('[data-road-action="dashboard"]')).toHaveAttribute("data-open-source", "countupjs");
+  await expect(page.locator('[data-road-action="road-window"]')).toHaveCount(3);
+  await expect(page.locator('[data-road-action="road-window"]').first()).toHaveAttribute("data-open-source", "parallax-background");
+  await expect(page.locator('[data-road-action="guide-note"]')).toHaveCount(6);
+  await expect(page.locator('[data-road-action="guide-note"]').first()).toHaveAttribute("data-open-source", "onscroll-typography");
+  await expect(page.locator('[data-road-action="cinematic-handoff"]')).toHaveCount(2);
+  await expect(page.locator('[data-road-action="journey-retrospect"]')).toHaveAttribute("data-open-source", "embla repeating-image-transition fullscreen-clip");
+  await expect(page.getByText(/1,284 KM|3,126 m/)).toHaveCount(0);
+  await expect(page.getByText("行程数据确认中").first()).toBeVisible();
+});
