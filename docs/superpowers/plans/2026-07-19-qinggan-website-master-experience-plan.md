@@ -480,12 +480,27 @@ DAY 04 · PHOTO RAIL · 03 / 04
 
 | 动作 | 最终保留的形式 | 放在哪里 | 真实性与交互约束 | 来源／实现选择 |
 |---|---|---|---|---|
-| 1. 常驻微路线 | 右下角一条极简 SVG 路线余光：已走段亮、未走段淡、当前点只做一次缓慢呼吸 | P3–P8 主旅程；用户可展开 P9 完整路线层 | 路线形状和站点先由已确认路线数据绘制；数据未确认时显示“路线数据待确认”，不画伪精确道路 | 现有 SVG + GSAP；不引入在线地图 |
-| 2. 旅程仪表盘 | `DAY 03 / 嘉峪关—瓜州 / 正在向西` 三项小数据；可选的累计公里、海拔只在真实路线数据核验后显示 | 当前章节左上或右下，与微路线组成一个低存在感驾驶舱 | 数字只在进入新节点更新一次；没有核验数据时明确显示“行程数据确认中”，绝不展示示例的 1,284 km／3,126 m | 现有 GSAP 的 opacity／轻位移；不加新动画库 |
-| 3. 车窗掠景 | 三次“路上窗口”：远景、近景、路面三个真实媒体层以不同速度横移，末尾自然接进下一地貌 | Day 2 前、Day 5 长途、Day 6→7 之间 | 每个层均是媒体工位或未来真实路途素材；没有素材时仍展示三层对应说明卡和完整转场 | GSAP timeline + CSS transform；不使用 Three.js |
-| 4. 路上发现 | 每个故事段最多一条无边框“向导手记”，像字幕从画面边缘进入 | 章节中停下来凝视的位置；不覆盖主文案 | 只能写真实、可核对的地点提示或由实际素材支持的观察；不虚构服务区、加油站、鸟或火车 | 现有 GSAP；沿用 HoverEffectIdeas 的低干扰文字语言 |
-| 5. 呼吸与爆点 | 每个大视觉高潮前有一段静默路程，高潮时媒体铺满；Day 3→4、Day 6→7 是两次最大爆点 | 六段故事的章节交接 | 用户滚动才推进；不自动播放下段，不用全屏硬吸附 | ScrollTextMotion 的滚动节奏 + Fullscreen Clip 的铺满交接 |
-| 6. 终点回望 | 八日节点依次在完整 SVG 环线上亮起，镜头感由近及远，再出现“出发方案”邀请 | P10 记忆底片之后、P12 咨询之前 | 展示的是路线回顾，不是 3D 地球；所有八日都可以回看，不把未到站隐藏成游戏关卡 | 现有 SVG + GSAP + Fullscreen Clip 的图像收束语言 |
+| 1. 常驻微路线 | 右下角一条极简 SVG 路线余光：已走段亮、未走段淡、当前点只做一次缓慢呼吸 | P3–P8 主旅程；用户可展开 P9 完整路线层 | 路线形状和站点先由已确认路线数据绘制；数据未确认时显示“路线数据待确认”，不画伪精确道路 | **直接采用 [Anime.js v4](https://github.com/juliangarnier/anime) 的 `createDrawable`（画线）与 `createMotionPath`（节点沿线移动）实现**；不引入在线地图 |
+| 2. 旅程仪表盘 | `DAY 03 / 嘉峪关—瓜州 / 正在向西` 三项小数据；可选的累计公里、海拔只在真实路线数据核验后显示 | 当前章节左上或右下，与微路线组成一个低存在感驾驶舱 | 数字只在进入新节点更新一次；没有核验数据时明确显示“行程数据确认中”，绝不展示示例的 1,284 km／3,126 m | **直接采用 [CountUp.js](https://github.com/inorganik/countUp.js) 的 React／DOM 数值更新能力**；静态地点文字不做计数 |
+| 3. 车窗掠景 | 三次“路上窗口”：远景、近景、路面三个真实媒体层以不同速度横移，末尾自然接进下一地貌 | Day 2 前、Day 5 长途、Day 6→7 之间 | 每个层均是媒体工位或未来真实路途素材；没有素材时仍展示三层对应说明卡和完整转场 | **直接采用 [parallax-background](https://github.com/lemehovskiy/parallax-background) 的 GSAP 分层位移结构**；只启用滚动 shift，关闭鼠标／陀螺仪模式，不使用 Three.js |
+| 4. 路上发现 | 每个故事段最多一条无边框“向导手记”，像字幕从画面边缘进入 | 章节中停下来凝视的位置；不覆盖主文案 | 只能写真实、可核对的地点提示或由实际素材支持的观察；不虚构服务区、加油站、鸟或火车 | **直接采用 [Codrops On-Scroll Typography Animations](https://github.com/codrops/OnScrollTypographyAnimations) 的文字入场实现**；只取“整句轻揭示”，不用花式扭曲字形 |
+| 5. 呼吸与爆点 | 每个大视觉高潮前有一段静默路程，高潮时媒体铺满；Day 3→4、Day 6→7 是两次最大爆点 | 六段故事的章节交接 | 用户滚动才推进；不自动播放下段，不用全屏硬吸附 | **直接采用 [ScrollTextMotion](https://github.com/codrops/ScrollTextMotion) 的滚动章节方法，以及 [Fullscreen Clip Effect](https://github.com/codrops/FullscreenClipEffect) 的铺满裁切转场** |
+| 6. 终点回望 | 八日节点依次在完整 SVG 环线上亮起，镜头感由近及远，再出现“出发方案”邀请 | P10 记忆底片之后、P12 咨询之前 | 展示的是路线回顾，不是 3D 地球；所有八日都可以回看，不把未到站隐藏成游戏关卡 | **直接采用 [Embla Carousel](https://github.com/davidjerleke/embla-carousel) 的可拖动底片轨，及 [RepeatingImageTransition](https://github.com/codrops/RepeatingImageTransition) + Fullscreen Clip 的展开／收束转场** |
+
+### 9.1a 六个动作的开源采用纪律
+
+这六项不是“参考后自己重新发明”。实施时必须逐项按照下表接入／改造，且在 `public/vendor/` 留下版本号、仓库链接和许可证副本。任何一项如果无法确认来源、许可证或移动端行为，就暂时不进入页面，不能用临时自创交互替代。
+
+| 动作 | 必须采用的开源代码／组件 | 只拿什么 | 一律不拿什么 |
+|---|---|---|---|
+| 常驻微路线 | Anime.js v4 的 SVG `createDrawable`、`createMotionPath` | 路线描绘、当前点按路径移动 | 地图底图、虚构道路坐标、无休止的跑马灯 |
+| 旅程仪表盘 | CountUp.js | 进入新日时一次数字更新、等宽数字建议 | 未经核验的示例数值、连续跳字、博彩感翻牌 |
+| 车窗掠景 | parallax-background | 三层媒体节点、滚动位移参数和销毁逻辑 | 鼠标追随、陀螺仪、任意示例图片 |
+| 路上发现 | On-Scroll Typography Animations | 单句文字随滚动的轻揭示与无障碍文本保留方式 | 长段逐字特效、原项目图片和字体 |
+| 呼吸与爆点 | ScrollTextMotion + Fullscreen Clip Effect | ScrollTrigger 的章节进入节奏、`clip-path` 铺满转场 | Lenis／全局平滑滚动、演示站版式、图片和导航 |
+| 终点回望 | Embla Carousel + RepeatingImageTransition + Fullscreen Clip Effect | 拖动吸附、可访问相册、底片展开和回原位的过场 | 无限轮播、自定义鼠标、原图和过度网格 |
+
+**例外说明：** Anime.js、CountUp.js、parallax-background 是本轮为这三个动作新增的“精确来源”；它们都需要在真正安装前再核对版本和许可。现有 GSAP 只负责承接已经选定的 Codrops 源码体系，不再以“我自己用 GSAP 补一个效果”作为没有来源时的替代方案。
 
 ### 9.2 由真实素材决定是否开启的增强层
 
