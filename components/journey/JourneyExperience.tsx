@@ -2,9 +2,11 @@
 
 import type { RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
-import { businessProfile, journeyDays, pricingProfile, serviceProof } from "@/content/siteContent";
+import useEmblaCarousel from "embla-carousel-react";
+import { animate, createDrawable, createMotionPath } from "animejs";
+import { businessProfile, journeyDays, pricingProfile, routeAtlas, serviceProof } from "@/content/siteContent";
 import styles from "./journeyExperience.module.css";
-import { useJourneyCinema, useRouteLineDraw } from "./useJourneyCinema";
+import { useJourneyCinema } from "./useJourneyCinema";
 
 interface JourneyExperienceProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -54,9 +56,7 @@ export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
   const overlayRef = useRef<HTMLElement>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const cinemaRootRef = useRef<HTMLDivElement>(null);
-  const routePathRef = useRef<SVGPathElement>(null);
   useJourneyCinema(cinemaRootRef);
-  useRouteLineDraw(overlay === "route", routePathRef);
   const openOverlay = (next: Exclude<Overlay, null>, trigger: HTMLElement) => {
     lastTriggerRef.current = trigger;
     setOverlay(next);
@@ -132,9 +132,9 @@ export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
 
       {overlay && (
         <div className={styles.overlayBackdrop} role="presentation" onMouseDown={(event) => event.target === event.currentTarget && closeOverlay()}>
-          <section ref={overlayRef} className={styles.overlay} role="dialog" aria-modal="true" aria-label={overlay === "route" ? "八日路线总览" : overlay === "service" ? "沿途服务说明" : overlay === "handbook" ? "领取八日路线手册" : "私享方案需求"}>
+          <section ref={overlayRef} className={styles.overlay} role="dialog" aria-modal="true" aria-label={overlay === "route" ? "八日路线图册" : overlay === "service" ? "沿途服务说明" : overlay === "handbook" ? "领取八日路线手册" : "私享方案需求"}>
             <button ref={closeButtonRef} className={styles.close} type="button" onClick={() => closeOverlay()} aria-label="关闭">×</button>
-            {overlay === "route" && <RouteOverview onNavigate={navigateToDay} routePathRef={routePathRef} />}
+            {overlay === "route" && <RouteAtlas onNavigate={navigateToDay} />}
             {overlay === "service" && <ServiceDetails />}
             {overlay === "handbook" && <HandbookForm phone={inquiryData.phone} setPhone={(phone) => setInquiryData((current) => ({ ...current, phone }))} />}
             {overlay === "inquiry" && <InquiryFlow step={formStep} setStep={setFormStep} submitted={submitted} setSubmitted={setSubmitted} data={inquiryData} setData={setInquiryData} />}
@@ -145,8 +145,86 @@ export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
   );
 }
 
-function RouteOverview({ onNavigate, routePathRef }: { onNavigate: (day: number) => void; routePathRef: RefObject<SVGPathElement | null> }) {
-  return <><p className={styles.kicker}>ROUTE OVERVIEW</p><h2>八日行程总览</h2><div className={styles.routeLayout}><div className={styles.routeMap}><svg viewBox="0 0 520 600" aria-label="八日环线路线示意图"><path ref={routePathRef} className={styles.routePath} d="M90 90 C80 210 170 230 150 340 S230 520 335 485 S445 350 390 240 S300 80 210 105" /><circle cx="90" cy="90" r="9" /><circle cx="150" cy="340" r="9" /><circle cx="335" cy="485" r="9" /><circle cx="390" cy="240" r="9" /><circle cx="210" cy="105" r="9" /></svg><span>真实路线坐标将在资料确认后替换</span></div><div className={styles.routeList}>{journeyDays.map((item) => <a href={`#day-${item.day}`} onClick={(event) => { event.preventDefault(); onNavigate(item.day); }} key={item.day}><b>DAY {String(item.day).padStart(2, "0")}</b><span>{item.place}</span><i>→</i></a>)}</div></div></>;
+function RouteAtlas({ onNavigate }: { onNavigate: (day: number) => void }) {
+  const [activeDay, setActiveDay] = useState(1);
+  const [emblaRef, emblaApi] = useEmblaCarousel({ axis: "y", align: "start", containScroll: "trimSnaps", duration: 24 });
+  const routePathRef = useRef<SVGPathElement>(null);
+  const routeMarkerRef = useRef<SVGCircleElement>(null);
+  const activeIndex = Math.max(0, journeyDays.findIndex((item) => item.day === activeDay));
+
+  useRouteGeometryMotion(routeAtlas.geometry, routePathRef, routeMarkerRef, activeDay);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    const syncSelectedDay = () => setActiveDay(journeyDays[emblaApi.selectedScrollSnap()]?.day ?? 1);
+    emblaApi.on("select", syncSelectedDay);
+    return () => { emblaApi.off("select", syncSelectedDay); };
+  }, [emblaApi]);
+
+  const previewDay = (day: number) => {
+    const index = journeyDays.findIndex((item) => item.day === day);
+    setActiveDay(day);
+    emblaApi?.scrollTo(index);
+  };
+
+  return <section className={styles.routeAtlas} data-testid="route-atlas" data-active-day={activeDay}>
+    <div className={styles.routeAtlasHeading}>
+      <p className={styles.kicker}>ROUTE ATLAS · 08 DAYS</p>
+      <h2>八日行程图册</h2>
+      <p>从兰州开始，沿着已确认的八日安排，一路看到西北如何慢慢展开。</p>
+    </div>
+    <div className={styles.routeAtlasLayout}>
+      <section className={styles.routePaper} aria-label="八日路线图">
+        {routeAtlas.geometry ? <svg viewBox={routeAtlas.geometry.viewBox} className={styles.routeGeometry} aria-label="已确认的八日路线">
+          <path ref={routePathRef} className={styles.routeGeometryPath} d={routeAtlas.geometry.path} />
+          {routeAtlas.geometry.points.map((point) => <g className={styles.routeGeometryPoint} data-current={point.day === activeDay || undefined} key={point.day}>
+            <circle cx={point.x} cy={point.y} r="9" />
+            <text x={point.x} y={point.y - 18}>DAY {String(point.day).padStart(2, "0")}</text>
+          </g>)}
+          <circle ref={routeMarkerRef} className={styles.routeGeometryMarker} r="6" />
+        </svg> : <div className={styles.routeCoordinatePending} data-testid="route-coordinate-pending">
+          <p className={styles.kicker}>GEOMETRY STATUS</p>
+          <strong>{routeAtlas.coordinateStatus}</strong>
+          <span>这里将在核验后放入青甘八日的真实路线坐标与路径；现在不以示意曲线伪装为实际道路。</span>
+          <small>DAY {String(activeDay).padStart(2, "0")} · {journeyDays[activeIndex].place}</small>
+        </div>}
+      </section>
+      <aside className={styles.routeDayRail} aria-label="八日旅程片列">
+        <p>触碰或拖动，查看每一天</p>
+        <div className={styles.routeDayViewport} ref={emblaRef}>
+          <div className={styles.routeDayContainer}>
+            {journeyDays.map((item) => <div className={styles.routeDaySlide} key={item.day}>
+              <button type="button" className={styles.routeDayPlate} data-current={item.day === activeDay || undefined} aria-pressed={item.day === activeDay} onMouseEnter={() => previewDay(item.day)} onFocus={() => previewDay(item.day)} onClick={() => onNavigate(item.day)}>
+                <span className={styles.routeDayMedia}><i>媒体工位</i><b>这里需要放 Day {item.day} {item.moments[0]}的代表照片</b></span>
+                <span className={styles.routeDayCopy}><em>DAY {String(item.day).padStart(2, "0")}</em><strong>{item.place}</strong><small>{item.title}</small></span>
+                <span className={styles.routeDayArrow} aria-hidden="true">↗</span>
+              </button>
+            </div>)}
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>;
+}
+
+function useRouteGeometryMotion(
+  geometry: typeof routeAtlas.geometry,
+  pathRef: RefObject<SVGPathElement | null>,
+  markerRef: RefObject<SVGCircleElement | null>,
+  activeDay: number,
+) {
+  useEffect(() => {
+    const path = pathRef.current;
+    const marker = markerRef.current;
+    if (!geometry || !path || !marker || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const drawable = createDrawable(path);
+    const activePoint = geometry.points.find((point) => point.day === activeDay) ?? geometry.points[0];
+    const progress = geometry.points.length > 1 ? geometry.points.indexOf(activePoint) / (geometry.points.length - 1) : 1;
+    const draw = animate(drawable, { draw: `0 ${Math.max(0.08, progress)}`, duration: 1300, ease: "inOutQuad" });
+    const motionPath = createMotionPath(path, progress);
+    const move = animate(marker, { ...motionPath, duration: 1300, ease: "inOutQuad" });
+    return () => { draw.cancel(); move.cancel(); };
+  }, [activeDay, geometry, markerRef, pathRef]);
 }
 
 function ServiceDetails() {

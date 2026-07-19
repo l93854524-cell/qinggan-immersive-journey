@@ -4,6 +4,12 @@ export interface MediaSlot {
   alt: string;
 }
 
+export interface RouteAtlasGeometry {
+  viewBox: string;
+  path: string;
+  points: readonly { day: number; x: number; y: number }[];
+}
+
 export const businessProfile = {
   companyName: null as string | null,
   contactPhone: null as string | null,
@@ -28,6 +34,15 @@ export const journeyDays = [
   { day: 7, place: "青海湖 · 牧场", duration: "约 90 秒", title: "青海湖，比照片更辽阔", note: "你来到青海湖边，沿湖感受水面、草原和远山一直延伸到视线尽头。风景很大，但你也终于有时间慢下来好好看它。", tone: "lake", media: { image: null, video: null, alt: "青海湖与牧场画面待补充" }, moments: ["湖岸初见", "沿湖公路", "草原牧场", "远山与水面"] },
   { day: 8, place: "门源 · 返程", duration: "45–60 秒", title: "带着一路的故事回家", note: "你从兰州返程，重新看见熟悉的城市。八天前陌生的地方已经变成照片、记忆和以后还会反复说起的一段经历。", tone: "home", media: { image: null, video: null, alt: "门源返程画面待补充" }, moments: ["门源田野", "最后一段路", "回到兰州", "带回的记忆"] },
 ] as const;
+
+/**
+ * 运营只在取得并核验路线坐标后填写 geometry。
+ * 目前故意为 null：路线图册会保留完整界面，但不画一条伪精确公路。
+ */
+export const routeAtlas = {
+  coordinateStatus: "路线坐标待确认",
+  geometry: null as RouteAtlasGeometry | null,
+} as const;
 
 export const serviceProof = [
   { icon: "✦", title: "独立私享", body: "2–6 人独立用车，不与陌生人拼团。" },

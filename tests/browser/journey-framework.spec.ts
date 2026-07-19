@@ -7,22 +7,27 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByTestId("day-one-heading")).toBeVisible();
 });
 
-test("route overview opens with eight navigable days and closes", async ({ page }) => {
+test("route atlas opens with eight interactive day plates and returns to the selected day", async ({ page }) => {
   const routeButton = page.getByRole("button", { name: "路线总览" });
   await routeButton.click();
-  const dialog = page.getByRole("dialog", { name: "八日路线总览" });
+  const dialog = page.getByRole("dialog", { name: "八日路线图册" });
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByTestId("route-atlas")).toBeVisible();
+  await expect(dialog.getByText("路线坐标待确认")).toBeVisible();
   await expect(dialog.getByRole("button", { name: "关闭" })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(dialog.locator(":focus")).toHaveCount(1);
-  await expect(dialog.getByRole("link")).toHaveCount(8);
+  const dayPlates = dialog.getByRole("button", { name: /DAY \d{2}/ });
+  await expect(dayPlates).toHaveCount(8);
+  await dayPlates.nth(3).hover();
+  await expect(dialog.getByTestId("route-atlas")).toHaveAttribute("data-active-day", "4");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(routeButton).toBeFocused();
 
   await routeButton.click();
-  await page.getByRole("dialog", { name: "八日路线总览" }).getByRole("link", { name: /DAY 04/ }).click();
-  await expect(page.getByRole("dialog", { name: "八日路线总览" })).toBeHidden();
+  await page.getByRole("dialog", { name: "八日路线图册" }).getByRole("button", { name: /DAY 04/ }).click();
+  await expect(page.getByRole("dialog", { name: "八日路线图册" })).toBeHidden();
   await expect(page.locator("#day-4")).toBeInViewport();
 });
 

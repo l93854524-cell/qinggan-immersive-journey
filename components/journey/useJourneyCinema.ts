@@ -48,14 +48,3 @@ export function useJourneyCinema(rootRef: RefObject<HTMLElement | null>) {
     return () => context.revert();
   }, [rootRef]);
 }
-
-export function useRouteLineDraw(routeOpen: boolean, pathRef: RefObject<SVGPathElement | null>) {
-  useEffect(() => {
-    const path = pathRef.current;
-    if (!routeOpen || !path || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const length = path.getTotalLength();
-    gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
-    const tween = gsap.to(path, { strokeDashoffset: 0, duration: 1.6, ease: "power2.inOut" });
-    return () => { tween.kill(); };
-  }, [routeOpen, pathRef]);
-}

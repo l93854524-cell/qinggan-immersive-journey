@@ -17,6 +17,8 @@
     "@react-three/drei": "latest",
     "@react-three/fiber": "latest",
     "@react-three/postprocessing": "latest",
+    "animejs": "^4.5.0",
+    "embla-carousel-react": "^8.6.0",
     "gsap": "^3.15.0",
     "leva": "latest",
     "next": "latest",
