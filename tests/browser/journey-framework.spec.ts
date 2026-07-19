@@ -34,11 +34,12 @@ test("route atlas opens with eight interactive day plates and returns to the sel
 test("journey frames keep a visible hover gallery instead of repeated cards", async ({ page }) => {
   const dayOne = page.locator("#day-1");
   await expect(dayOne.locator("[data-memory-rail]")).toBeVisible();
-  await expect(dayOne.locator("[data-memory-rail] span")).toHaveCount(4);
+  await expect(dayOne.locator("[data-memory-rail] [data-photo-index]")).toHaveCount(4);
   await expect(dayOne.getByText("触碰画面，看看这一日的不同片段")).toBeVisible();
   await expect(dayOne.getByRole("button", { name: "查看：穿过云层" })).toHaveAttribute("aria-pressed", "false");
   await dayOne.getByRole("button", { name: "查看：穿过云层" }).hover();
-  await expect(dayOne.getByRole("button", { name: "查看：穿过云层" })).toHaveAttribute("aria-pressed", "true");
+  await expect(dayOne).toHaveAttribute("data-selected-moment", "1");
+  await expect(dayOne.getByRole("button", { name: "查看：穿过云层" })).toHaveAttribute("aria-pressed", "false");
 });
 
 test("inquiry keeps earlier answers after closing and reopening", async ({ page }) => {

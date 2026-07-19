@@ -27,6 +27,7 @@
     "postprocessing": "latest",
     "react": "latest",
     "react-dom": "latest",
+    "splitting": "^1.1.0",
     "three": "latest",
     "three-stdlib": "latest"
   },

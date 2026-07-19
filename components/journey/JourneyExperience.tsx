@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { animate, createDrawable, createMotionPath } from "animejs";
 import { MediaWorkstation } from "@/components/media/MediaWorkstation";
-import { businessProfile, journeyDays, pricingProfile, routeAtlas, serviceProof } from "@/content/siteContent";
+import { businessProfile, journeyDays, pricingProfile, routeAtlas, serviceProof, storyBlocks } from "@/content/siteContent";
 import styles from "./journeyExperience.module.css";
-import { useJourneyCinema } from "./useJourneyCinema";
+import { useDualDayTransition, useJourneyCinema } from "./useJourneyCinema";
 import { PhotoRail } from "./PhotoRail";
 import { usePhotoSelection } from "./usePhotoSelection";
 
@@ -19,14 +19,22 @@ type Overlay = "route" | "service" | "handbook" | "inquiry" | null;
 type InquiryData = { people: string; date: string; phone: string };
 type JourneyDay = typeof journeyDays[number];
 
-function JourneyChapter({ item, index, headingRef }: { item: JourneyDay; index: number; headingRef: RefObject<HTMLHeadingElement | null> }) {
+function JourneyChapter({ items, index, headingRef }: { items: readonly JourneyDay[]; index: number; headingRef: RefObject<HTMLHeadingElement | null> }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const activeDayIndex = useDualDayTransition(sectionRef, items.length);
+  const item = items[activeDayIndex] ?? items[0];
   const selection = usePhotoSelection(item.moments.length);
+  const [activeCondition, setActiveCondition] = useState<string | null>(null);
   const activeMoment = selection.activeIndex;
   const selectedMoment = item.moments[activeMoment];
   const selectedImage = selectedMoment.image ?? item.media.image;
   const mediaStyle = selectedImage ? { backgroundImage: `url(${selectedImage})` } : undefined;
 
-  return <section id={`day-${item.day}`} data-cinema-frame data-selected-moment={activeMoment} className={`${styles.cinemaFrame} ${styles[item.tone]}`} key={item.day}>
+  const nextStory = storyBlocks[index + 1];
+  const nextPlace = nextStory ? journeyDays.find((day) => day.storyBlock === nextStory.id)?.place : null;
+
+  return <section ref={sectionRef} id={`day-${items[0].day}`} data-cinema-frame data-dual-day={items.length > 1 || undefined} data-active-day={item.day} data-selected-moment={activeMoment} className={`${styles.cinemaFrame} ${styles[item.tone]}`}>
+    {items.slice(1).map((day) => <span className={styles.dayAnchor} id={`day-${day.day}`} key={day.day} />)}
     <div className={styles.cinemaSticky}>
       <div data-cinema-media className={`${styles.cinemaMedia} ${styles[`moment${activeMoment}`]}`} role="img" aria-label={`${item.media.alt}：${item.moments[activeMoment].alt}`} style={mediaStyle}>
         {item.media.video && <video className={styles.chapterVideo} src={item.media.video} poster={item.media.image ?? undefined} muted loop playsInline autoPlay />}
@@ -36,12 +44,17 @@ function JourneyChapter({ item, index, headingRef }: { item: JourneyDay; index: 
       <div data-cinema-copy className={styles.cinemaCopy}>
         <p data-cinema-line data-day-marker className={styles.dayMarker}>Day {String(item.day).padStart(2, "0")} <i>· {item.duration}</i></p>
         {index === 0 ? <h2 data-cinema-line ref={headingRef} tabIndex={-1} data-testid="day-one-heading">{item.place}</h2> : <h2 data-cinema-line>{item.place}</h2>}
-        <h3 data-cinema-line>{item.title}</h3>
+        <h3 className={styles.screenReaderTitle}>{item.title}</h3>
+        <div data-cinema-line data-title-mask className={styles.titleMask} aria-hidden="true"><span data-splitting>{item.title}</span></div>
         <p data-cinema-line className={styles.cinemaNote}>{item.note}</p>
+        {item.anchors.length > 0 && <div data-cinema-line className={styles.storyAnchors} aria-label="文中地点">
+          {item.anchors.map((anchor) => <button type="button" key={anchor.label} onPointerEnter={() => selection.preview(anchor.moment)} onPointerLeave={selection.clearPreview} onFocus={() => selection.preview(anchor.moment)} onClick={() => { selection.lock(anchor.moment); if ("condition" in anchor && anchor.condition) setActiveCondition(item.conditions[0] ?? null); }}>{anchor.label}</button>)}
+        </div>}
+        {activeCondition && <aside className={styles.conditionNote}><span>沿途说明</span><p>{activeCondition}</p><button type="button" onClick={() => setActiveCondition(null)}>收起说明</button></aside>}
       </div>
       <div data-memory-rail data-chapter-gallery className={styles.chapterGallery} aria-label={`第 ${item.day} 天画面选择`}>
-        <PhotoRail day={item.day} moments={item.moments} activeIndex={selection.activeIndex} lockedIndex={selection.lockedIndex} onPreview={(index) => index === null ? selection.clearPreview() : selection.preview(index)} onLock={selection.lock} onMove={selection.move} />
-        <p className={styles.nextDay}>{index < journeyDays.length - 1 ? `继续前行 · ${journeyDays[index + 1].place}` : "旅程在这里收进记忆"}</p>
+        <PhotoRail key={item.day} day={item.day} moments={item.moments} activeIndex={selection.activeIndex} lockedIndex={selection.lockedIndex} onPreview={(index) => index === null ? selection.clearPreview() : selection.preview(index)} onLock={selection.lock} onMove={selection.move} />
+        <p className={styles.nextDay}>{nextPlace ? `继续前行 · ${nextPlace}` : "旅程在这里收进记忆"}</p>
       </div>
     </div>
   </section>;
@@ -99,7 +112,10 @@ export function JourneyExperience({ headingRef }: JourneyExperienceProps) {
       </header>
 
       <main>
-      {journeyDays.map((item, index) => <JourneyChapter item={item} index={index} headingRef={headingRef} key={item.day} />)}
+      {storyBlocks.map((story, index) => {
+        const items = journeyDays.filter((day) => day.storyBlock === story.id);
+        return <JourneyChapter items={items} index={index} headingRef={headingRef} key={story.id} />;
+      })}
 
       <section id="footprints" className={styles.footprints}>
         <p className={styles.kicker}>THE JOURNEY, REMEMBERED</p>

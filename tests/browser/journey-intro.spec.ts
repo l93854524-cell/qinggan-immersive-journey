@@ -76,3 +76,16 @@ test("Embla photo rail previews, locks and supports arrow keys", async ({ page }
   await items.nth(2).press("ArrowRight");
   await expect(day).toHaveAttribute("data-selected-moment", "3");
 });
+
+test("six story frames contain the two continuous dual-day handoffs and split visual titles", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "开始旅程" }).click();
+  await expect(page.locator("[data-cinema-frame]")).toHaveCount(6);
+  await expect(page.locator("#day-3")).toHaveAttribute("data-dual-day", "true");
+  await expect(page.locator("#day-3 #day-4")).toHaveCount(1);
+  await expect(page.locator("#day-6")).toHaveAttribute("data-dual-day", "true");
+  await expect(page.locator("#day-6 #day-7")).toHaveCount(1);
+  await expect(page.locator("#day-1 [data-title-mask]")).toHaveAttribute("aria-hidden", "true");
+  await expect(page.locator("#day-1 [data-title-mask] .char")).not.toHaveCount(0);
+  await expect(page.locator("#day-1 h3")).toHaveText("离开城市，旅行开始了");
+});

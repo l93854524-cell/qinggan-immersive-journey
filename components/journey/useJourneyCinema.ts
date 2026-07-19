@@ -1,7 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -12,7 +12,12 @@ export function useJourneyCinema(rootRef: RefObject<HTMLElement | null>) {
     const root = rootRef.current;
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const context = gsap.context(() => {
+    let disposed = false;
+    let context: gsap.Context | undefined;
+    void import("splitting").then(({ default: Splitting }) => {
+      if (disposed) return;
+      context = gsap.context(() => {
+        Splitting({ target: Array.from(root.querySelectorAll("[data-splitting]")), by: "chars" });
       const frames = gsap.utils.toArray<HTMLElement>("[data-cinema-frame]");
       frames.forEach((frame) => {
         const copy = frame.querySelector<HTMLElement>("[data-cinema-copy]");
@@ -43,8 +48,26 @@ export function useJourneyCinema(rootRef: RefObject<HTMLElement | null>) {
           .to(rail, { autoAlpha: 1, y: 0, ease: "power3.out" }, "<0.18")
           .to(copy, { yPercent: -4, ease: "none" }, 0);
       });
-    }, root);
+      }, root);
+    });
 
-    return () => context.revert();
+    return () => { disposed = true; context?.revert(); };
   }, [rootRef]);
+}
+
+/** ScrollTextMotion-style chapter handoff: native scroll stays in control. */
+export function useDualDayTransition(sectionRef: RefObject<HTMLElement | null>, count: number) {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || count < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const trigger = ScrollTrigger.create({
+      trigger: section,
+      start: "top top",
+      end: "bottom bottom",
+      onUpdate: (self) => setIndex(self.progress < .5 ? 0 : 1),
+    });
+    return () => trigger.kill();
+  }, [count, sectionRef]);
+  return index;
 }
