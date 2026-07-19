@@ -24,9 +24,9 @@ function JourneyChapter({ item, index, headingRef }: { item: JourneyDay; index: 
 
   return <section id={`day-${item.day}`} data-cinema-frame data-selected-moment={activeMoment} className={`${styles.cinemaFrame} ${styles[item.tone]}`} key={item.day}>
     <div className={styles.cinemaSticky}>
-      <div data-cinema-media className={`${styles.cinemaMedia} ${styles[`moment${activeMoment}`]}`} role="img" aria-label={`${item.media.alt}：${item.moments[activeMoment]}`} style={mediaStyle}>
+      <div data-cinema-media className={`${styles.cinemaMedia} ${styles[`moment${activeMoment}`]}`} role="img" aria-label={`${item.media.alt}：${item.moments[activeMoment].alt}`} style={mediaStyle}>
         {item.media.video && <video className={styles.chapterVideo} src={item.media.video} poster={item.media.image ?? undefined} muted loop playsInline autoPlay />}
-        {!item.media.image && !item.media.video && <MediaWorkstation testId={index === 0 ? "hero-media-workstation" : undefined} label={`DAY ${String(item.day).padStart(2, "0")} · 主画面`} need={item.day === 1 ? `兰州抵达：${item.moments[activeMoment]}` : `${item.place}：${item.moments[activeMoment]}`} use="这一日的全屏叙事主画面，并与底部缩略图选择同步" composition="16:9 横幅；人物或地标避开左侧文字区；保留景深与前进方向" kind="video" />}
+        {!item.media.image && !item.media.video && <MediaWorkstation testId={index === 0 ? "hero-media-workstation" : undefined} label={`DAY ${String(item.day).padStart(2, "0")} · 主画面`} need={item.day === 1 ? `兰州抵达：${item.moments[activeMoment].label}` : `${item.place}：${item.moments[activeMoment].label}`} use="这一日的全屏叙事主画面，并与底部缩略图选择同步" composition="16:9 横幅；人物或地标避开左侧文字区；保留景深与前进方向" kind="video" />}
       </div>
       <div className={styles.cinemaVeil} />
       <div data-cinema-copy className={styles.cinemaCopy}>
@@ -38,9 +38,9 @@ function JourneyChapter({ item, index, headingRef }: { item: JourneyDay; index: 
       <div data-memory-rail data-chapter-gallery className={styles.chapterGallery} aria-label={`第 ${item.day} 天画面选择`}>
         <p className={styles.galleryGuide}>触碰画面，看看这一日的不同片段</p>
         <div className={styles.galleryMoments}>
-          {item.moments.map((moment, momentIndex) => <button key={moment} type="button" className={`${styles.momentThumb} ${activeMoment === momentIndex ? styles.momentCurrent : ""}`} aria-pressed={activeMoment === momentIndex} aria-label={`查看：${moment}`} onPointerEnter={() => selectMoment(momentIndex)} onFocus={() => selectMoment(momentIndex)} onClick={() => selectMoment(momentIndex)}>
+          {item.moments.map((moment, momentIndex) => <button key={moment.label} type="button" className={`${styles.momentThumb} ${activeMoment === momentIndex ? styles.momentCurrent : ""}`} aria-pressed={activeMoment === momentIndex} aria-label={`查看：${moment.label}`} onPointerEnter={() => selectMoment(momentIndex)} onFocus={() => selectMoment(momentIndex)} onClick={() => selectMoment(momentIndex)}>
             <span className={styles[`thumb${momentIndex}`]}><i>{String(momentIndex + 1).padStart(2, "0")}</i></span>
-            <b>{moment}</b>
+            <b>{moment.label}</b>
           </button>)}
         </div>
         <p className={styles.nextDay}>{index < journeyDays.length - 1 ? `继续前行 · ${journeyDays[index + 1].place}` : "旅程在这里收进记忆"}</p>
@@ -197,7 +197,7 @@ function RouteAtlas({ onNavigate }: { onNavigate: (day: number) => void }) {
           <div className={styles.routeDayContainer}>
             {journeyDays.map((item) => <div className={styles.routeDaySlide} key={item.day}>
               <button type="button" className={styles.routeDayPlate} data-current={item.day === activeDay || undefined} aria-pressed={item.day === activeDay} onMouseEnter={() => previewDay(item.day)} onFocus={() => previewDay(item.day)} onClick={() => onNavigate(item.day)}>
-                <span className={styles.routeDayMedia}><i>媒体工位</i><b>这里需要放 Day {item.day} {item.moments[0]}的代表照片</b></span>
+                <span className={styles.routeDayMedia}><i>媒体工位</i><b>这里需要放 Day {item.day} {item.moments[0].label}的代表照片</b></span>
                 <span className={styles.routeDayCopy}><em>DAY {String(item.day).padStart(2, "0")}</em><strong>{item.place}</strong><small>{item.title}</small></span>
                 <span className={styles.routeDayArrow} aria-hidden="true">↗</span>
               </button>
