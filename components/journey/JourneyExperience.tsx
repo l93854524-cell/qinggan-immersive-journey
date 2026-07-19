@@ -4,6 +4,7 @@ import type { RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { animate, createDrawable, createMotionPath } from "animejs";
+import { MediaWorkstation } from "@/components/media/MediaWorkstation";
 import { businessProfile, journeyDays, pricingProfile, routeAtlas, serviceProof } from "@/content/siteContent";
 import styles from "./journeyExperience.module.css";
 import { useJourneyCinema } from "./useJourneyCinema";
@@ -23,12 +24,13 @@ function JourneyChapter({ item, index, headingRef }: { item: JourneyDay; index: 
 
   return <section id={`day-${item.day}`} data-cinema-frame data-selected-moment={activeMoment} className={`${styles.cinemaFrame} ${styles[item.tone]}`} key={item.day}>
     <div className={styles.cinemaSticky}>
-      <div className={`${styles.cinemaMedia} ${styles[`moment${activeMoment}`]}`} role="img" aria-label={`${item.media.alt}：${item.moments[activeMoment]}`} style={mediaStyle}>
+      <div data-cinema-media className={`${styles.cinemaMedia} ${styles[`moment${activeMoment}`]}`} role="img" aria-label={`${item.media.alt}：${item.moments[activeMoment]}`} style={mediaStyle}>
         {item.media.video && <video className={styles.chapterVideo} src={item.media.video} poster={item.media.image ?? undefined} muted loop playsInline autoPlay />}
+        {!item.media.image && !item.media.video && <MediaWorkstation testId={index === 0 ? "hero-media-workstation" : undefined} label={`DAY ${String(item.day).padStart(2, "0")} · 主画面`} need={item.day === 1 ? `兰州抵达：${item.moments[activeMoment]}` : `${item.place}：${item.moments[activeMoment]}`} use="这一日的全屏叙事主画面，并与底部缩略图选择同步" composition="16:9 横幅；人物或地标避开左侧文字区；保留景深与前进方向" kind="video" />}
       </div>
       <div className={styles.cinemaVeil} />
       <div data-cinema-copy className={styles.cinemaCopy}>
-        <p data-cinema-line className={styles.dayMarker}>Day {String(item.day).padStart(2, "0")} <i>· {item.duration}</i></p>
+        <p data-cinema-line data-day-marker className={styles.dayMarker}>Day {String(item.day).padStart(2, "0")} <i>· {item.duration}</i></p>
         {index === 0 ? <h2 data-cinema-line ref={headingRef} tabIndex={-1} data-testid="day-one-heading">{item.place}</h2> : <h2 data-cinema-line>{item.place}</h2>}
         <h3 data-cinema-line>{item.title}</h3>
         <p data-cinema-line className={styles.cinemaNote}>{item.note}</p>

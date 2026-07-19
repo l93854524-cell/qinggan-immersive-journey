@@ -1,8 +1,27 @@
+@import "cn-fontsource-source-han-serif-sc-vf/font.css";
+@import "cn-fontsource-source-han-sans-sc-vf/font.css";
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/BarlowCondensed-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
-  font-family: Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
-  color: #173f55;
-  background: #f4f0e8;
+  --font-display: "Source Han Serif SC VF", "Songti SC", serif;
+  --font-body: "Source Han Sans SC VF", "PingFang SC", sans-serif;
+  --font-route: "Barlow Condensed", sans-serif;
+  --color-sky: #dceff1;
+  --color-lake: #79bfd0;
+  --color-meadow: #94aa72;
+  --color-sun: #efb553;
+  --color-paper: #fbf9f3;
+  --color-ink: #173f55;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background: var(--color-paper);
 }
 
 * {
@@ -17,7 +36,7 @@ body {
 
 body {
   min-height: 100dvh;
-  background: #f4f0e8;
+  background: var(--color-paper);
 }
 
 button,

@@ -26,3 +26,34 @@ test("reduced motion reaches Day 1 without the split sequence", async ({ page })
   await page.getByRole("button", { name: "开始旅程" }).click();
   await expect(page.getByTestId("day-one-heading")).toBeVisible({ timeout: 1_000 });
 });
+
+test("missing media uses explicit workstations and the three-role type system", async ({ page }) => {
+  await page.goto("/");
+
+  const scenicWindows = page.getByTestId("scenic-window");
+  await expect(scenicWindows).toHaveCount(5);
+  await expect(page.locator('[data-media-workstation="intro-window"]')).toHaveCount(5);
+
+  await page.getByRole("button", { name: "开始旅程" }).click();
+  const dayOne = page.locator("#day-1");
+  await expect(dayOne.getByTestId("hero-media-workstation")).toContainText("DAY 01 · 主画面");
+  await expect(dayOne.getByTestId("hero-media-workstation")).toContainText("兰州抵达");
+
+  const visualContract = await page.evaluate(() => {
+    const body = getComputedStyle(document.body);
+    const title = getComputedStyle(document.querySelector("#day-1 h2")!);
+    const marker = getComputedStyle(document.querySelector("#day-1 [data-day-marker]")!);
+    const hero = getComputedStyle(document.querySelector("#day-1 [data-cinema-media]")!);
+    return {
+      bodyFont: body.fontFamily,
+      titleFont: title.fontFamily,
+      markerFont: marker.fontFamily,
+      heroBackgroundImage: hero.backgroundImage,
+    };
+  });
+
+  expect(visualContract.bodyFont).toContain("Source Han Sans SC");
+  expect(visualContract.titleFont).toContain("Source Han Serif SC");
+  expect(visualContract.markerFont).toContain("Barlow Condensed");
+  expect(visualContract.heroBackgroundImage).toBe("none");
+});

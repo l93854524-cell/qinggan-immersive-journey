@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { MediaWorkstation } from "@/components/media/MediaWorkstation";
 import { scenicScenes } from "./scenes";
 import type { IntroState } from "./types";
 import styles from "./journeyIntro.module.css";
@@ -27,6 +28,7 @@ export function ScenicWindows({ state, windowRefs, centerRef }: ScenicWindowsPro
           style={scene.media?.type === "image" ? { backgroundImage: `url(${scene.media.src})` } : undefined}
         >
           {scene.media?.type === "video" && <video className={styles.sceneVideo} src={scene.media.src} poster={scene.media.poster} autoPlay muted loop playsInline />}
+          {!scene.media && <MediaWorkstation workstation="intro-window" label={`开场风景窗 · ${scene.label}`} need={scene.label} use={scene.role === "hero" ? "开场主窗，点击后铺满并进入旅程" : "开场侧窗，展开时建立路线地貌层次"} composition={scene.role === "hero" ? "16:9 横幅；道路位于下半部并留出中央标题空间" : "竖向裁切仍能识别地点；主体避开窗缝"} />}
           <span className={styles.sceneLabel}>{scene.label}</span>
         </div>
       ))}

@@ -133,7 +133,7 @@
 
 .heroTitleGroup h1 {
   margin: 0;
-  font-family: "Songti SC", "STSong", serif;
+  font-family: var(--font-display);
   font-size: clamp(3.4rem, 9vw, 9.5rem);
   font-weight: 400;
   letter-spacing: 0.08em;
@@ -201,8 +201,8 @@
 .dayOneTopline { top: clamp(1.5rem, 3vw, 3rem); }
 .dayOneCopy { top: 50%; max-width: 34rem; transform: translateY(-48%); }
 .dayOneCopy > p:first-child { color: #d7863d; letter-spacing: .28em; }
-.dayOneCopy h2 { margin: .7rem 0 1rem; font-family: "Songti SC", "STSong", serif; font-size: clamp(3rem, 7vw, 6.8rem); font-weight: 400; outline: none; }
-.dayOneCopy h3 { margin: 0 0 1.5rem; font-family: "Songti SC", "STSong", serif; font-size: clamp(1.15rem, 2vw, 1.75rem); font-weight: 400; }
+.dayOneCopy h2 { margin: .7rem 0 1rem; font-family: var(--font-display); font-size: clamp(3rem, 7vw, 6.8rem); font-weight: 400; outline: none; }
+.dayOneCopy h3 { margin: 0 0 1.5rem; font-family: var(--font-display); font-size: clamp(1.15rem, 2vw, 1.75rem); font-weight: 400; }
 .dayOneBody { max-width: 28rem; line-height: 2; }
 .dayOneFooter { bottom: clamp(1.5rem, 3vw, 3rem); }
 
