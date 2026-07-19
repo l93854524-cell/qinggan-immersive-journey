@@ -57,3 +57,22 @@ test("missing media uses explicit workstations and the three-role type system", 
   expect(visualContract.markerFont).toContain("Barlow Condensed");
   expect(visualContract.heroBackgroundImage).toBe("none");
 });
+
+test("Embla photo rail previews, locks and supports arrow keys", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "开始旅程" }).click();
+  const day = page.locator("#day-1");
+  const rail = day.getByTestId("photo-rail");
+  await expect(rail).toBeVisible();
+  const items = rail.getByRole("button");
+  await items.nth(1).hover();
+  await expect(day).toHaveAttribute("data-selected-moment", "1");
+  await day.locator("[data-cinema-copy]").hover();
+  await expect(day).toHaveAttribute("data-selected-moment", "0");
+  await items.nth(2).click();
+  await expect(items.nth(2)).toHaveAttribute("aria-pressed", "true");
+  await day.locator("[data-cinema-copy]").hover();
+  await expect(day).toHaveAttribute("data-selected-moment", "2");
+  await items.nth(2).press("ArrowRight");
+  await expect(day).toHaveAttribute("data-selected-moment", "3");
+});

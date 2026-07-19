@@ -8,6 +8,8 @@ import { MediaWorkstation } from "@/components/media/MediaWorkstation";
 import { businessProfile, journeyDays, pricingProfile, routeAtlas, serviceProof } from "@/content/siteContent";
 import styles from "./journeyExperience.module.css";
 import { useJourneyCinema } from "./useJourneyCinema";
+import { PhotoRail } from "./PhotoRail";
+import { usePhotoSelection } from "./usePhotoSelection";
 
 interface JourneyExperienceProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -18,9 +20,11 @@ type InquiryData = { people: string; date: string; phone: string };
 type JourneyDay = typeof journeyDays[number];
 
 function JourneyChapter({ item, index, headingRef }: { item: JourneyDay; index: number; headingRef: RefObject<HTMLHeadingElement | null> }) {
-  const [activeMoment, setActiveMoment] = useState(0);
-  const selectMoment = (momentIndex: number) => setActiveMoment(momentIndex);
-  const mediaStyle = item.media.image ? { backgroundImage: `url(${item.media.image})` } : undefined;
+  const selection = usePhotoSelection(item.moments.length);
+  const activeMoment = selection.activeIndex;
+  const selectedMoment = item.moments[activeMoment];
+  const selectedImage = selectedMoment.image ?? item.media.image;
+  const mediaStyle = selectedImage ? { backgroundImage: `url(${selectedImage})` } : undefined;
 
   return <section id={`day-${item.day}`} data-cinema-frame data-selected-moment={activeMoment} className={`${styles.cinemaFrame} ${styles[item.tone]}`} key={item.day}>
     <div className={styles.cinemaSticky}>
@@ -36,13 +40,7 @@ function JourneyChapter({ item, index, headingRef }: { item: JourneyDay; index: 
         <p data-cinema-line className={styles.cinemaNote}>{item.note}</p>
       </div>
       <div data-memory-rail data-chapter-gallery className={styles.chapterGallery} aria-label={`第 ${item.day} 天画面选择`}>
-        <p className={styles.galleryGuide}>触碰画面，看看这一日的不同片段</p>
-        <div className={styles.galleryMoments}>
-          {item.moments.map((moment, momentIndex) => <button key={moment.label} type="button" className={`${styles.momentThumb} ${activeMoment === momentIndex ? styles.momentCurrent : ""}`} aria-pressed={activeMoment === momentIndex} aria-label={`查看：${moment.label}`} onPointerEnter={() => selectMoment(momentIndex)} onFocus={() => selectMoment(momentIndex)} onClick={() => selectMoment(momentIndex)}>
-            <span className={styles[`thumb${momentIndex}`]}><i>{String(momentIndex + 1).padStart(2, "0")}</i></span>
-            <b>{moment.label}</b>
-          </button>)}
-        </div>
+        <PhotoRail day={item.day} moments={item.moments} activeIndex={selection.activeIndex} lockedIndex={selection.lockedIndex} onPreview={(index) => index === null ? selection.clearPreview() : selection.preview(index)} onLock={selection.lock} onMove={selection.move} />
         <p className={styles.nextDay}>{index < journeyDays.length - 1 ? `继续前行 · ${journeyDays[index + 1].place}` : "旅程在这里收进记忆"}</p>
       </div>
     </div>
