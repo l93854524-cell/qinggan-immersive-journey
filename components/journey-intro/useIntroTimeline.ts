@@ -78,19 +78,26 @@ export function useIntroTimeline({
         });
 
         gsap.set(copy, { autoAlpha: 0, y: -12 });
+        const revealStarts = viewportWidth < 768 ? [0, 0.16, 0.3] : [0, 0.32, 0.12, 0.46, 0.23];
         visibleWindows.forEach((item, index) => {
           const fromTop = Number(item.dataset.windowIndex) % 2 === 0;
           timeline.fromTo(
             item,
             { autoAlpha: 0, yPercent: fromTop ? -105 : 105, clipPath: fromTop ? "inset(0 0 100% 0)" : "inset(100% 0 0 0)" },
-            { autoAlpha: 1, yPercent: 0, clipPath: "inset(0 0 0 0)", duration: 1 },
-            index * 0.8,
+            { autoAlpha: 1, yPercent: 0, clipPath: "inset(0 0 0 0)", duration: 0.95, ease: "power1.inOut" },
+            revealStarts[index],
           );
         });
         timeline
-          .set(center, { position: "absolute", left: centerLeft, top: 0, width: centerWidth, height: "100%", zIndex: 3 }, 4.2)
-          .to(sideWindows, { autoAlpha: 0, scale: 0.97, duration: 2 }, 4.2)
-          .to(center, { left: 0, width: "100%", duration: 2.8 }, 4.2);
+          .set(center, { position: "absolute", left: centerLeft, top: 0, width: centerWidth, height: "100%", zIndex: 3 }, 0.9)
+          .to(sideWindows, {
+            autoAlpha: 0,
+            xPercent: (index, item: HTMLElement) => Number(item.dataset.windowIndex) < 2 ? -180 : 180,
+            scale: 0.94,
+            duration: 2.6,
+            ease: "power3.inOut",
+          }, 0.9)
+          .to(center, { left: 0, width: "100%", duration: 2.6, ease: "power3.inOut" }, 0.9);
       } catch {
         settle(onFailure);
       }

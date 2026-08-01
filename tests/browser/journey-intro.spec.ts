@@ -38,6 +38,38 @@ test("one click hands control to scroll before entering Day 1", async ({ page })
   await expect(page.locator("#day-1").getByText("触碰画面，看看这一日的不同片段")).toBeVisible();
 });
 
+test("the five covers interweave before the center image opens", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "开始旅程" }).click();
+
+  const track = page.locator("[data-intro-track]");
+  const scrollDistance = await track.evaluate((element) => element.scrollHeight - window.innerHeight);
+  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.28);
+  await page.waitForTimeout(150);
+
+  const interwovenState = await page.getByTestId("scenic-window").evaluateAll((windows) =>
+    windows.map((window) => {
+      const rect = window.getBoundingClientRect();
+      return { top: rect.top, opacity: Number(getComputedStyle(window).opacity) };
+    }),
+  );
+  expect(interwovenState.some(({ top }) => top < -40)).toBe(true);
+  expect(interwovenState.some(({ top }) => top > 40)).toBe(true);
+  expect(interwovenState.some(({ top }) => Math.abs(top) < 10)).toBe(true);
+
+  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.62);
+  await page.waitForTimeout(150);
+  const openingState = await page.getByTestId("scenic-window").evaluateAll((windows) =>
+    windows.map((window) => {
+      const rect = window.getBoundingClientRect();
+      return { left: rect.left, width: rect.width, opacity: Number(getComputedStyle(window).opacity) };
+    }),
+  );
+  expect(openingState[2].width).toBeGreaterThan(openingState[1].width);
+  expect(openingState[0].left).toBeLessThan(0);
+  expect(openingState[4].left + openingState[4].width).toBeGreaterThan(page.viewportSize()!.width * 0.9);
+});
+
 test("mobile presents three visible scenic windows", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
