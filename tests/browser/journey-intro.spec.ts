@@ -70,6 +70,26 @@ test("the five covers interweave before the center image opens", async ({ page }
   expect(openingState[4].left + openingState[4].width).toBeGreaterThan(page.viewportSize()!.width * 0.9);
 });
 
+test("the first gentle downward scroll immediately reveals a cover edge", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "开始旅程" }).click();
+
+  const scrollDistance = await page.locator("[data-intro-track]").evaluate(
+    (element) => element.scrollHeight - window.innerHeight,
+  );
+  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.03);
+  await page.waitForTimeout(150);
+
+  const visibleSlices = await page.getByTestId("scenic-window").evaluateAll((windows) =>
+    windows.map((window) => {
+      const rect = window.getBoundingClientRect();
+      const visibleHeight = Math.max(0, Math.min(innerHeight, rect.bottom) - Math.max(0, rect.top));
+      return visibleHeight * Number(getComputedStyle(window).opacity);
+    }),
+  );
+  expect(Math.max(...visibleSlices)).toBeGreaterThan(40);
+});
+
 test("mobile presents three visible scenic windows", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
