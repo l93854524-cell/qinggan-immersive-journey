@@ -20,17 +20,13 @@ test("homepage exposes the approved intro copy and a separate Day 1 scene", asyn
   assert.match(dayOne, /兰州/);
 });
 
-test("scene media is configuration-driven", async () => {
-  const scenes = await readFile(
-    new URL("../components/journey-intro/scenes.ts", import.meta.url),
+test("sticky grid media is configuration-driven", async () => {
+  const media = await readFile(
+    new URL("../components/journey-intro/stickyGridMedia.ts", import.meta.url),
     "utf8",
   );
-  assert.match(scenes, /export const scenicScenes/);
-  assert.match(scenes, /hero/);
-  assert.match(scenes, /snow|grassland/);
-  assert.match(scenes, /desert/);
-  assert.match(scenes, /lake/);
-  assert.match(scenes, /culture/);
+  assert.match(media, /export const stickyGridMedia/);
+  assert.equal([...media.matchAll(/media\/sticky-grid\/\d{2}\.png/g)].length, 12);
 });
 
 test("the port keeps MIT attribution and isolates GSAP in one hook", async () => {
@@ -38,15 +34,9 @@ test("the port keeps MIT attribution and isolates GSAP in one hook", async () =>
     new URL("../components/journey-intro/useIntroTimeline.ts", import.meta.url),
     "utf8",
   );
-  const license = await readFile(
-    new URL(
-      "../public/vendor/codrops-fullscreen-clip-effect-LICENSE.txt",
-      import.meta.url,
-    ),
-    "utf8",
-  );
+  const license = await readFile(new URL("../components/journey-intro/STICKY-GRID-LICENSE.md", import.meta.url), "utf8");
   assert.match(hook, /useGSAP/);
   assert.match(hook, /onFailure/);
   assert.match(license, /MIT License/);
-  assert.match(license, /codrops\/FullscreenClipEffect/);
+  assert.match(license, /theoplawinski\/codrops-sticky-grid-scroll/);
 });
