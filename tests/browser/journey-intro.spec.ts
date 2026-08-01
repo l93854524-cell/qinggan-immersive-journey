@@ -68,6 +68,7 @@ test("the five covers interweave before the center image opens", async ({ page }
   expect(openingState[2].width).toBeGreaterThan(openingState[1].width);
   expect(openingState[0].left).toBeLessThan(0);
   expect(openingState[4].left + openingState[4].width).toBeGreaterThan(page.viewportSize()!.width * 0.9);
+  [0, 1, 3, 4].forEach((index) => expect(openingState[index].opacity).toBeGreaterThan(0.98));
 });
 
 test("the first gentle downward scroll immediately reveals a cover edge", async ({ page }) => {
