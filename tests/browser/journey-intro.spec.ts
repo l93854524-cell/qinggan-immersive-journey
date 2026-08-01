@@ -46,17 +46,21 @@ test("reduced motion reaches Day 1 without the split sequence", async ({ page })
   await expect(page.getByTestId("day-one-heading")).toBeVisible({ timeout: 1_000 });
 });
 
-test("missing media uses explicit workstations and the three-role type system", async ({ page }) => {
+test("five cover photos feed the intro and the center photo continues into Day 1", async ({ page }) => {
   await page.goto("/");
 
   const scenicWindows = page.getByTestId("scenic-window");
   await expect(scenicWindows).toHaveCount(5);
-  await expect(page.locator('[data-media-workstation="intro-window"]')).toHaveCount(5);
+  await expect(page.locator('[data-media-workstation="intro-window"]')).toHaveCount(0);
+  await expect(scenicWindows.nth(0)).toHaveAttribute("style", /01-grassland\.png/);
+  await expect(scenicWindows.nth(1)).toHaveAttribute("style", /02-desert\.png/);
+  await expect(scenicWindows.nth(2)).toHaveAttribute("style", /03-lanzhou-bridge\.png/);
+  await expect(scenicWindows.nth(3)).toHaveAttribute("style", /04-emerald-lake\.png/);
+  await expect(scenicWindows.nth(4)).toHaveAttribute("style", /05-lakeside\.png/);
 
   await page.getByRole("button", { name: "开始旅程" }).click();
   const dayOne = page.locator("#day-1");
-  await expect(dayOne.getByTestId("hero-media-workstation")).toContainText("DAY 01 · 主画面");
-  await expect(dayOne.getByTestId("hero-media-workstation")).toContainText("兰州抵达");
+  await scrollIntroToDayOne(page);
 
   const visualContract = await page.evaluate(() => {
     const body = getComputedStyle(document.body);
@@ -74,7 +78,7 @@ test("missing media uses explicit workstations and the three-role type system", 
   expect(visualContract.bodyFont).toContain("Source Han Sans SC");
   expect(visualContract.titleFont).toContain("Source Han Serif SC");
   expect(visualContract.markerFont).toContain("Barlow Condensed");
-  expect(visualContract.heroBackgroundImage).toBe("none");
+  expect(visualContract.heroBackgroundImage).toContain("03-lanzhou-bridge.png");
 });
 
 test("Embla photo rail previews, locks and supports arrow keys", async ({ page }) => {
