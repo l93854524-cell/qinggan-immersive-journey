@@ -10,122 +10,84 @@ test("one click hands control to scroll before entering Day 1", async ({ page })
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "青甘大环线" })).toBeVisible();
   await expect(page.getByText("八天，走进真正的西北")).toBeVisible();
-  await expect(page.getByTestId("scenic-window")).toHaveCount(5);
+  await expect(page.getByTestId("sticky-grid-item")).toHaveCount(12);
 
   await page.getByRole("button", { name: "开始旅程" }).click();
   await page.waitForTimeout(4_000);
   await expect(page.getByTestId("day-one-heading")).not.toBeVisible();
   await expect(page.locator('[data-intro-state="transitioning"]')).toBeVisible();
 
-  const windows = page.getByTestId("scenic-window");
-  await expect(windows).toHaveCount(5);
-  await expect(windows.nth(0)).toHaveAttribute("data-reveal-direction", "top");
-  await expect(windows.nth(1)).toHaveAttribute("data-reveal-direction", "bottom");
-  await expect(windows.nth(2)).toHaveAttribute("data-reveal-direction", "top");
-  await expect(windows.nth(3)).toHaveAttribute("data-reveal-direction", "bottom");
-  await expect(windows.nth(4)).toHaveAttribute("data-reveal-direction", "top");
-  await expect(page.locator("[data-intro-transition-title]")).toHaveCount(0);
-
-  const entryOffsets = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('[data-testid="scenic-window"]')).map((window) => window.getBoundingClientRect().top));
-  expect(entryOffsets[0]).toBeLessThan(-100);
-  expect(entryOffsets[1]).toBeGreaterThan(100);
-  expect(entryOffsets[2]).toBeLessThan(-100);
-  expect(entryOffsets[3]).toBeGreaterThan(100);
-  expect(entryOffsets[4]).toBeLessThan(-100);
+  await expect(page.getByTestId("scenic-window")).toHaveCount(0);
 
   await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>("[data-intro-track]")!.scrollHeight));
   await expect(page.getByTestId("day-one-heading")).toBeVisible({ timeout: 4_000 });
   await expect(page.locator("#day-1").getByText("触碰画面，看看这一日的不同片段")).toBeVisible();
 });
 
-test("the five covers interweave before the center image opens", async ({ page }) => {
+test("the upstream sticky grid structure uses twelve square images and a 425vh track", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "开始旅程" }).click();
 
-  const track = page.locator("[data-intro-track]");
-  const scrollDistance = await track.evaluate((element) => element.scrollHeight - window.innerHeight);
-  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.24);
-  await page.waitForTimeout(150);
+  await expect(page.getByTestId("sticky-grid-item")).toHaveCount(12);
+  await expect(page.getByTestId("sticky-grid-title")).toHaveText("青甘大环线");
+  await expect(page.getByTestId("sticky-grid-description")).toHaveText("世界远比想象中辽阔，而旅程才刚刚开始。");
 
-  const interwovenState = await page.getByTestId("scenic-window").evaluateAll((windows) =>
-    windows.map((window) => {
-      const rect = window.getBoundingClientRect();
-      return { top: rect.top, opacity: Number(getComputedStyle(window).opacity) };
-    }),
-  );
-  expect(interwovenState.some(({ top }) => top < -40)).toBe(true);
-  expect(interwovenState.some(({ top }) => top > 40)).toBe(true);
-  expect(interwovenState.some(({ top }) => Math.abs(top) < 10)).toBe(true);
-
-  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.7);
-  await page.waitForTimeout(150);
-  const openingState = await page.getByTestId("scenic-window").evaluateAll((windows) =>
-    windows.map((window) => {
-      const rect = window.getBoundingClientRect();
-      return { left: rect.left, width: rect.width, opacity: Number(getComputedStyle(window).opacity) };
-    }),
-  );
-  expect(openingState[2].width).toBeGreaterThan(openingState[1].width);
-  expect(openingState[0].left).toBeLessThan(0);
-  expect(openingState[4].left + openingState[4].width).toBeGreaterThan(page.viewportSize()!.width * 0.9);
-  [0, 1, 3, 4].forEach((index) => expect(openingState[index].opacity).toBeGreaterThan(0.98));
-});
-
-test("the first gentle downward scroll immediately reveals a cover edge", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "开始旅程" }).click();
-
-  const scrollDistance = await page.locator("[data-intro-track]").evaluate(
-    (element) => element.scrollHeight - window.innerHeight,
-  );
-  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.03);
-  await page.waitForTimeout(150);
-
-  const visibleSlices = await page.getByTestId("scenic-window").evaluateAll((windows) =>
-    windows.map((window) => {
-      const rect = window.getBoundingClientRect();
-      const visibleHeight = Math.max(0, Math.min(innerHeight, rect.bottom) - Math.max(0, rect.top));
-      return visibleHeight * Number(getComputedStyle(window).opacity);
-    }),
-  );
-  expect(Math.max(...visibleSlices)).toBeGreaterThan(40);
-});
-
-test("all five covers form complete vertical strips before Day 1 opens", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "开始旅程" }).click();
-
-  const scrollDistance = await page.locator("[data-intro-track]").evaluate(
-    (element) => element.scrollHeight - window.innerHeight,
-  );
-  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.36);
-  await page.waitForTimeout(150);
-
-  const layout = await page.getByTestId("scenic-window").evaluateAll((windows) => ({
-    background: getComputedStyle(document.querySelector<HTMLElement>("[data-intro-track]")!).backgroundColor,
-    viewportWidth: innerWidth,
-    viewportHeight: innerHeight,
-    windows: windows.map((window) => {
-      const rect = window.getBoundingClientRect();
-      return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
-    }),
-  }));
-
-  expect(layout.background).toBe("rgb(250, 250, 250)");
-  layout.windows.forEach((window) => {
-    expect(window.top).toBeGreaterThan(-5);
-    expect(window.top).toBeLessThan(5);
-    expect(window.bottom).toBeGreaterThan(layout.viewportHeight - 5);
-    expect(window.bottom).toBeLessThan(layout.viewportHeight + 5);
+  const layout = await page.locator("[data-intro-track]").evaluate((track) => {
+    const item = document.querySelector<HTMLElement>('[data-testid="sticky-grid-item"]')!;
+    const rect = item.getBoundingClientRect();
+    return {
+      trackHeight: track.getBoundingClientRect().height,
+      viewportHeight: innerHeight,
+      columns: getComputedStyle(document.querySelector<HTMLElement>("[data-sticky-grid]")!).gridTemplateColumns.split(" ").length,
+      ratio: rect.width / rect.height,
+    };
   });
-  expect(layout.windows[0].left).toBeCloseTo(0, 0);
-  expect(layout.windows[4].right).toBeCloseTo(layout.viewportWidth, 0);
+  expect(layout.trackHeight / layout.viewportHeight).toBeCloseTo(4.25, 1);
+  expect(layout.columns).toBe(3);
+  expect(layout.ratio).toBeCloseTo(1, 1);
 });
 
-test("mobile presents three visible scenic windows", async ({ page }) => {
+test("the sticky grid follows the upstream reveal zoom and reverse-scroll choreography", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "开始旅程" }).click();
+
+  const scrollDistance = await page.locator("[data-intro-track]").evaluate(
+    (element) => element.scrollHeight - window.innerHeight,
+  );
+  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.15);
+  await page.waitForTimeout(150);
+  const earlyTransform = await page.getByTestId("sticky-grid-item").evaluateAll((items) =>
+    items.map((item) => getComputedStyle(item).transform),
+  );
+  expect(earlyTransform[0]).not.toBe(earlyTransform[1]);
+
+  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.72);
+  await page.waitForTimeout(150);
+  const zoomedScale = await page.locator("[data-sticky-grid]").evaluate((grid) => {
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(grid).transform);
+    return Math.hypot(matrix.a, matrix.b);
+  });
+  expect(zoomedScale).toBeGreaterThan(1.25);
+
+  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.96);
+  await page.waitForTimeout(150);
+  await expect(page.getByTestId("sticky-grid-title")).toBeVisible();
+  await expect(page.getByTestId("sticky-grid-description")).toBeVisible();
+
+  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.15);
+  await page.waitForTimeout(300);
+  const reversedScale = await page.locator("[data-sticky-grid]").evaluate((grid) => {
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(grid).transform);
+    return Math.hypot(matrix.a, matrix.b);
+  });
+  expect(reversedScale).toBeLessThan(1.05);
+  await expect(page.getByTestId("sticky-grid-description")).not.toBeVisible();
+});
+
+test("mobile preserves the three-column sticky grid", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.locator('[data-testid="scenic-window"]:visible')).toHaveCount(3);
+  await expect(page.getByTestId("sticky-grid-item")).toHaveCount(12);
   await page.getByRole("button", { name: "开始旅程" }).click();
   await scrollIntroToDayOne(page);
 });

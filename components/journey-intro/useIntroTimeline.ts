@@ -2,7 +2,6 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { RefObject } from "react";
-import { useRef } from "react";
 import { selectIntroPhase, shouldAnimateIntro } from "./introDynamics.js";
 import type { IntroState } from "./types";
 
@@ -10,8 +9,10 @@ interface IntroTimelineOptions {
   state: IntroState;
   rootRef: RefObject<HTMLElement | null>;
   copyRef: RefObject<HTMLElement | null>;
-  windowRefs: RefObject<Array<HTMLElement | null>>;
-  centerRef: RefObject<HTMLElement | null>;
+  gridRef: RefObject<HTMLUListElement | null>;
+  itemRefs: RefObject<Array<HTMLLIElement | null>>;
+  titleRef: RefObject<HTMLHeadingElement | null>;
+  descriptionRef: RefObject<HTMLParagraphElement | null>;
   onComplete: () => void;
   onFailure: () => void;
   onDayOneActive: (active: boolean) => void;
@@ -23,50 +24,72 @@ export function useIntroTimeline({
   state,
   rootRef,
   copyRef,
-  windowRefs,
-  centerRef,
+  gridRef,
+  itemRefs,
+  titleRef,
+  descriptionRef,
   onComplete,
   onFailure,
   onDayOneActive,
 }: IntroTimelineOptions) {
-  const settledRef = useRef(false);
-
   useGSAP(
     () => {
       if (state !== "transitioning") return;
 
-      settledRef.current = false;
-      const settle = (callback: () => void) => {
-        if (settledRef.current) return;
-        settledRef.current = true;
-        callback();
-      };
-
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const viewportWidth = window.innerWidth;
-      const animate = shouldAnimateIntro({ reducedMotion, animationReady: true });
-
-      if (!animate) {
-        requestAnimationFrame(() => settle(onComplete));
+      if (!shouldAnimateIntro({ reducedMotion, animationReady: true })) {
+        requestAnimationFrame(onComplete);
         return;
       }
 
       try {
-        const windows = windowRefs.current.filter((item): item is HTMLElement => item !== null);
-        const center = centerRef.current;
-        const copy = copyRef.current;
-        if (!center || windows.length !== 5) throw new Error("Intro windows are not ready");
-
-        const visibleIndices = viewportWidth < 768 ? [1, 2, 3] : [0, 1, 2, 3, 4];
-        const visibleWindows = visibleIndices.map((index) => windows[index]);
-        const sideWindows = visibleWindows.filter((item) => item !== center);
-        const centerLeft = viewportWidth < 768 ? "33.333%" : "40%";
-        const centerWidth = viewportWidth < 768 ? "33.334%" : "20%";
+        const grid = gridRef.current;
+        const title = titleRef.current;
+        const description = descriptionRef.current;
+        const items = itemRefs.current.filter((item): item is HTMLLIElement => item !== null);
         const track = rootRef.current?.querySelector<HTMLElement>("[data-intro-track]");
-        if (!track) throw new Error("Intro scroll track is not ready");
+        if (!grid || !title || !description || !track || items.length !== 12) {
+          throw new Error("Sticky grid is not ready");
+        }
+
+        const columns = Array.from({ length: 3 }, () => [] as HTMLLIElement[]);
+        items.forEach((item, index) => columns[index % 3].push(item));
+
+        gsap.set(copyRef.current, { autoAlpha: 0, y: -12 });
+        gsap.set([title, description], { autoAlpha: 0 });
+
+        const reveal = gsap.timeline();
+        const viewportHeight = window.innerHeight;
+        const distance = viewportHeight - (viewportHeight - grid.offsetHeight) / 2;
+        columns.forEach((column, columnIndex) => {
+          const fromTop = columnIndex % 2 === 0;
+          reveal.from(
+            column,
+            {
+              y: distance * (fromTop ? -1 : 1),
+              stagger: { each: 0.06, from: fromTop ? "end" : "start" },
+              ease: "power1.inOut",
+            },
+            "grid-reveal",
+          );
+        });
+
+        const zoom = gsap.timeline({ defaults: { duration: 1, ease: "power3.inOut" } });
+        zoom
+          .to(grid, { scale: 2.05 })
+          .to(columns[0], { xPercent: -40 }, "<")
+          .to(columns[2], { xPercent: 40 }, "<")
+          .to(
+            columns[1],
+            {
+              yPercent: (index) => (index < Math.floor(columns[1].length / 2) ? -1 : 1) * 40,
+              duration: 0.5,
+              ease: "power1.inOut",
+            },
+            "-=0.5",
+          );
 
         const timeline = gsap.timeline({
-          defaults: { ease: "none" },
           scrollTrigger: {
             trigger: track,
             start: "top top",
@@ -77,31 +100,12 @@ export function useIntroTimeline({
           },
         });
 
-        gsap.set(copy, { autoAlpha: 0, y: -12 });
-        const revealStarts = viewportWidth < 768 ? [0, 0.16, 0.3] : [0, 0.32, 0.12, 0.46, 0.23];
-        visibleWindows.forEach((item, index) => {
-          const fromTop = Number(item.dataset.windowIndex) % 2 === 0;
-          timeline.fromTo(
-            item,
-            {
-              autoAlpha: 0.65,
-              yPercent: fromTop ? -92 : 92,
-            },
-            { autoAlpha: 1, yPercent: 0, duration: 0.95, ease: "power1.inOut" },
-            revealStarts[index],
-          );
-        });
         timeline
-          .set(center, { position: "absolute", left: centerLeft, top: 0, width: centerWidth, height: "100%", zIndex: 3 }, 1.55)
-          .to(sideWindows, {
-            xPercent: (index, item: HTMLElement) => Number(item.dataset.windowIndex) < 2 ? -180 : 180,
-            scale: 0.94,
-            duration: 2.6,
-            ease: "power3.inOut",
-          }, 1.55)
-          .to(center, { left: 0, width: "100%", duration: 2.6, ease: "power3.inOut" }, 1.55);
+          .add(reveal)
+          .add(zoom, "-=0.6")
+          .to([title, description], { autoAlpha: 1, duration: 0.32, ease: "power1.inOut" }, "-=0.32");
       } catch {
-        settle(onFailure);
+        onFailure();
       }
     },
     { scope: rootRef, dependencies: [state, onComplete, onFailure, onDayOneActive] },
