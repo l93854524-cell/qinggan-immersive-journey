@@ -44,7 +44,7 @@ test("the five covers interweave before the center image opens", async ({ page }
 
   const track = page.locator("[data-intro-track]");
   const scrollDistance = await track.evaluate((element) => element.scrollHeight - window.innerHeight);
-  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.28);
+  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.24);
   await page.waitForTimeout(150);
 
   const interwovenState = await page.getByTestId("scenic-window").evaluateAll((windows) =>
@@ -57,7 +57,7 @@ test("the five covers interweave before the center image opens", async ({ page }
   expect(interwovenState.some(({ top }) => top > 40)).toBe(true);
   expect(interwovenState.some(({ top }) => Math.abs(top) < 10)).toBe(true);
 
-  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.62);
+  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.7);
   await page.waitForTimeout(150);
   const openingState = await page.getByTestId("scenic-window").evaluateAll((windows) =>
     windows.map((window) => {
@@ -88,6 +88,37 @@ test("the first gentle downward scroll immediately reveals a cover edge", async 
     }),
   );
   expect(Math.max(...visibleSlices)).toBeGreaterThan(40);
+});
+
+test("all five covers form complete vertical strips before Day 1 opens", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "开始旅程" }).click();
+
+  const scrollDistance = await page.locator("[data-intro-track]").evaluate(
+    (element) => element.scrollHeight - window.innerHeight,
+  );
+  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.36);
+  await page.waitForTimeout(150);
+
+  const layout = await page.getByTestId("scenic-window").evaluateAll((windows) => ({
+    background: getComputedStyle(document.querySelector<HTMLElement>("[data-intro-track]")!).backgroundColor,
+    viewportWidth: innerWidth,
+    viewportHeight: innerHeight,
+    windows: windows.map((window) => {
+      const rect = window.getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
+    }),
+  }));
+
+  expect(layout.background).toBe("rgb(250, 250, 250)");
+  layout.windows.forEach((window) => {
+    expect(window.top).toBeGreaterThan(-5);
+    expect(window.top).toBeLessThan(5);
+    expect(window.bottom).toBeGreaterThan(layout.viewportHeight - 5);
+    expect(window.bottom).toBeLessThan(layout.viewportHeight + 5);
+  });
+  expect(layout.windows[0].left).toBeCloseTo(0, 0);
+  expect(layout.windows[4].right).toBeCloseTo(layout.viewportWidth, 0);
 });
 
 test("mobile presents three visible scenic windows", async ({ page }) => {

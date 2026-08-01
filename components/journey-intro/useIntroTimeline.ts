@@ -86,22 +86,21 @@ export function useIntroTimeline({
             {
               autoAlpha: 0.65,
               yPercent: fromTop ? -92 : 92,
-              clipPath: fromTop ? "inset(88% 0 0 0)" : "inset(0 0 88% 0)",
             },
-            { autoAlpha: 1, yPercent: 0, clipPath: "inset(0 0 0 0)", duration: 0.95, ease: "power1.inOut" },
+            { autoAlpha: 1, yPercent: 0, duration: 0.95, ease: "power1.inOut" },
             revealStarts[index],
           );
         });
         timeline
-          .set(center, { position: "absolute", left: centerLeft, top: 0, width: centerWidth, height: "100%", zIndex: 3 }, 0.9)
+          .set(center, { position: "absolute", left: centerLeft, top: 0, width: centerWidth, height: "100%", zIndex: 3 }, 1.55)
           .to(sideWindows, {
             autoAlpha: 0,
             xPercent: (index, item: HTMLElement) => Number(item.dataset.windowIndex) < 2 ? -180 : 180,
             scale: 0.94,
             duration: 2.6,
             ease: "power3.inOut",
-          }, 0.9)
-          .to(center, { left: 0, width: "100%", duration: 2.6, ease: "power3.inOut" }, 0.9);
+          }, 1.55)
+          .to(center, { left: 0, width: "100%", duration: 2.6, ease: "power3.inOut" }, 1.55);
       } catch {
         settle(onFailure);
       }

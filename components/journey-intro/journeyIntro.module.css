@@ -6,10 +6,10 @@
   min-height: 100svh;
   overflow: visible;
   color: var(--ink);
-  background: #d9ecf0;
+  background: #fafafa;
 }
 
-.introTrack { position:relative; height:100svh; }
+.introTrack { position:relative; height:100svh; background: #fafafa; }
 .journey[data-intro-state="transitioning"] .introTrack { height:350svh; }
 
 .journey[data-intro-state="day-1-ready"] { overflow: visible; }
@@ -32,7 +32,7 @@
   height:100svh;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  background: #b9dce6;
+  background: #fafafa;
 }
 
 .scenicWindow {
