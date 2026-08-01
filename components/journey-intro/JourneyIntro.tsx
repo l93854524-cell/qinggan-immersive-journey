@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { DayOneScene } from "./DayOneScene";
 import { IntroHero } from "./IntroHero";
-import { ScenicWindows } from "./ScenicWindows";
+import { StickyGridScene } from "./StickyGridScene";
 import type { IntroState } from "./types";
 import { useIntroTimeline } from "./useIntroTimeline";
 import styles from "./journeyIntro.module.css";
@@ -18,8 +18,10 @@ export function JourneyIntro() {
   const [dayOneActive, setDayOneActive] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
-  const windowRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const centerRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLUListElement>(null);
+  const itemRefs = useRef<Array<HTMLLIElement | null>>([]);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const descriptionRef = useRef<HTMLParagraphElement>(null);
   const dayOneHeading = useRef<HTMLHeadingElement>(null);
   const completeIntro = useCallback(() => {
     setState("day-1-ready");
@@ -30,8 +32,10 @@ export function JourneyIntro() {
     state,
     rootRef,
     copyRef,
-    windowRefs,
-    centerRef,
+    gridRef,
+    itemRefs,
+    titleRef,
+    descriptionRef,
     onComplete: completeIntro,
     onFailure: completeIntro,
     onDayOneActive: setDayOneActive,
@@ -46,7 +50,13 @@ export function JourneyIntro() {
           state={state}
           onStart={() => state === "idle" && setState("transitioning")}
         />
-        <ScenicWindows state={state} windowRefs={windowRefs} centerRef={centerRef} />
+        <StickyGridScene
+          state={state}
+          gridRef={gridRef}
+          itemRefs={itemRefs}
+          titleRef={titleRef}
+          descriptionRef={descriptionRef}
+        />
       </div>
       <DayOneScene active={dayOneActive} headingRef={dayOneHeading} />
     </main>

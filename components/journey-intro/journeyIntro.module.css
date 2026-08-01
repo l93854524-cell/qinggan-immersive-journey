@@ -10,7 +10,7 @@
 }
 
 .introTrack { position:relative; height:100svh; background: #fafafa; }
-.journey[data-intro-state="transitioning"] .introTrack { height:350svh; }
+.journey[data-intro-state="transitioning"] .introTrack { height:425svh; }
 
 .journey[data-intro-state="day-1-ready"] { overflow: visible; }
 .journey > section[data-active="false"] { display: none; }
@@ -91,6 +91,97 @@
   inset: 0;
   pointer-events: none;
   background: linear-gradient(90deg, rgba(251, 248, 241, 0.45), transparent 38% 66%, rgba(255, 242, 211, 0.26));
+}
+
+.stickyGridStage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  min-height: 100svh;
+  background: #fafafa;
+}
+
+.stickyHeroBackdrop {
+  position: absolute;
+  inset: 0;
+  background: url("/media/intro/03-lanzhou-bridge.png") center / cover no-repeat;
+}
+
+.stickyGridStage[data-state="transitioning"] .stickyHeroBackdrop { display: none; }
+
+.stickyGridWrapper {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: 0 calc(24 / 1440 * 100vw);
+  overflow: hidden;
+  will-change: transform;
+}
+
+.stickyGridStage[data-state="idle"] .stickyGridWrapper { visibility: hidden; }
+
+.stickyGridContent {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100svh;
+  text-align: center;
+  pointer-events: none;
+}
+
+.stickyGridTitle {
+  width: min(calc(924 / 1440 * 100vw), 92vw);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, calc(104 / 1440 * 100vw), 7.5rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: .04em;
+}
+
+.stickyGridDescription {
+  width: min(calc(455 / 1440 * 100vw), 86vw);
+  margin: 1.5rem 0 0;
+  font-size: clamp(.78rem, calc(14 / 1440 * 100vw), 1rem);
+  line-height: 1.6;
+  letter-spacing: .16em;
+}
+
+.stickyGallery {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(736 / 1440 * 100vw);
+  transform: translate3d(-50%, -50%, 0);
+}
+
+.stickyGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: calc(32 / 1440 * 100vw);
+  row-gap: calc(40 / 1440 * 100vw);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  will-change: transform;
+}
+
+.stickyGridItem {
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.stickyGridImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .heroContent {
@@ -213,7 +304,9 @@
 .dayOneFooter { bottom: clamp(1.5rem, 3vw, 3rem); }
 
 @media (max-width: 767px) {
-  .journey[data-intro-state="transitioning"] .introTrack { height:300svh; }
+  .journey[data-intro-state="transitioning"] .introTrack { height:425svh; }
+  .stickyGallery { width: min(82vw, 34rem); }
+  .stickyGrid { column-gap: 3vw; row-gap: 3.6vw; }
   .scenicStage { grid-template-columns: repeat(3, 1fr); }
   .scenicWindow[data-window-index="0"],
   .scenicWindow[data-window-index="4"] { display: none; }

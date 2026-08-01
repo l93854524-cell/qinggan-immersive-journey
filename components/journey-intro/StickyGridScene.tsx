@@ -1,0 +1,43 @@
+import type { RefObject } from "react";
+import { stickyGridMedia } from "./stickyGridMedia";
+import type { IntroState } from "./types";
+import styles from "./journeyIntro.module.css";
+
+interface StickyGridSceneProps {
+  state: IntroState;
+  gridRef: RefObject<HTMLUListElement | null>;
+  itemRefs: RefObject<Array<HTMLLIElement | null>>;
+  titleRef: RefObject<HTMLHeadingElement | null>;
+  descriptionRef: RefObject<HTMLParagraphElement | null>;
+}
+
+export function StickyGridScene({ state, gridRef, itemRefs, titleRef, descriptionRef }: StickyGridSceneProps) {
+  return (
+    <section className={styles.stickyGridStage} data-state={state} aria-label="青甘大环线影像序章">
+      <div className={styles.stickyHeroBackdrop} aria-hidden="true" />
+      <div className={styles.stickyGridWrapper} data-sticky-wrapper>
+        <div className={styles.stickyGridContent}>
+          <h2 ref={titleRef} className={styles.stickyGridTitle} data-testid="sticky-grid-title">青甘大环线</h2>
+          <p ref={descriptionRef} className={styles.stickyGridDescription} data-testid="sticky-grid-description">
+            世界远比想象中辽阔，而旅程才刚刚开始。
+          </p>
+        </div>
+        <div className={styles.stickyGallery}>
+          <ul ref={gridRef} className={styles.stickyGrid} data-sticky-grid>
+            {stickyGridMedia.map((image, index) => (
+              <li
+                ref={(node) => { itemRefs.current[index] = node; }}
+                className={styles.stickyGridItem}
+                data-testid="sticky-grid-item"
+                data-grid-column={index % 3}
+                key={image.src}
+              >
+                <img className={styles.stickyGridImage} src={image.src} alt={image.alt} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
