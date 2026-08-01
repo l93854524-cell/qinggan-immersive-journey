@@ -10,7 +10,7 @@
 }
 
 .introTrack { position:relative; height:100svh; background: #fafafa; }
-.journey[data-intro-state="transitioning"] .introTrack { height:425svh; }
+.journey[data-intro-state="transitioning"] .introTrack { height:auto; }
 
 .journey[data-intro-state="day-1-ready"] { overflow: visible; }
 .journey > section[data-active="false"] { display: none; }
@@ -40,13 +40,31 @@
   background: #fafafa;
 }
 
-.stickyHeroBackdrop {
-  position: absolute;
-  inset: 0;
-  background: url("/media/intro/03-lanzhou-bridge.png") center / cover no-repeat;
+.stickyGridStage[data-state="transitioning"] {
+  position: relative;
 }
 
-.stickyGridStage[data-state="transitioning"] .stickyHeroBackdrop { display: none; }
+.stickyGridHero {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100svh;
+  margin: 0;
+  overflow: hidden;
+}
+
+.stickyGridHeroImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stickyGridMain {
+  position: relative;
+  z-index: 0;
+  height: 425svh;
+}
 
 .stickyGridWrapper {
   position: sticky;
@@ -57,7 +75,7 @@
   will-change: transform;
 }
 
-.stickyGridStage[data-state="idle"] .stickyGridWrapper { visibility: hidden; }
+.stickyGridStage[data-state="idle"] .stickyGridMain { display: none; }
 
 .stickyGridContent {
   position: relative;
@@ -243,7 +261,7 @@
 .dayOneFooter { bottom: clamp(1.5rem, 3vw, 3rem); }
 
 @media (max-width: 767px) {
-  .journey[data-intro-state="transitioning"] .introTrack { height:425svh; }
+  .journey[data-intro-state="transitioning"] .introTrack { height:auto; }
   .stickyGallery { width: min(82vw, 34rem); }
   .stickyGrid { column-gap: 3vw; row-gap: 3.6vw; }
   .heroContent { padding: 1.25rem; }

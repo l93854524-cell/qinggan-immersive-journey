@@ -24,7 +24,7 @@ test("one click hands control to scroll before entering Day 1", async ({ page })
   await expect(page.locator("#day-1").getByText("触碰画面，看看这一日的不同片段")).toBeVisible();
 });
 
-test("the upstream sticky grid structure uses twelve square images and a 425vh track", async ({ page }) => {
+test("the upstream structure keeps a 100vh hero before the 425vh sticky grid", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "开始旅程" }).click();
 
@@ -42,26 +42,38 @@ test("the upstream sticky grid structure uses twelve square images and a 425vh t
       ratio: rect.width / rect.height,
     };
   });
-  expect(layout.trackHeight / layout.viewportHeight).toBeCloseTo(4.25, 1);
+  expect(layout.trackHeight / layout.viewportHeight).toBeCloseTo(5.25, 1);
   expect(layout.columns).toBe(3);
   expect(layout.ratio).toBeCloseTo(1, 1);
 });
 
-test("the sticky grid follows the upstream reveal zoom and reverse-scroll choreography", async ({ page }) => {
+test("the upstream story orders the hero then title then expanding photo grid", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "开始旅程" }).click();
 
   const scrollDistance = await page.locator("[data-intro-track]").evaluate(
     (element) => element.scrollHeight - window.innerHeight,
   );
-  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.15);
-  await page.waitForTimeout(150);
-  const earlyTransform = await page.getByTestId("sticky-grid-item").evaluateAll((items) =>
-    items.map((item) => getComputedStyle(item).transform),
-  );
-  expect(earlyTransform[0]).not.toBe(earlyTransform[1]);
+  await expect(page.getByTestId("sticky-grid-hero")).toBeVisible();
+  await expect(page.getByTestId("sticky-grid-title")).not.toBeVisible();
+  const heroOwnsInitialViewport = await page.evaluate(() => [
+    [innerWidth * 0.2, innerHeight * 0.2],
+    [innerWidth * 0.5, innerHeight * 0.5],
+    [innerWidth * 0.8, innerHeight * 0.8],
+  ].every(([x, y]) => document.elementFromPoint(x, y)?.closest('[data-testid="sticky-grid-hero"]')));
+  expect(heroOwnsInitialViewport).toBe(true);
 
-  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.72);
+  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.13);
+  await page.waitForTimeout(800);
+  await expect(page.getByTestId("sticky-grid-title")).toBeVisible();
+  await expect(page.getByTestId("sticky-grid-description")).not.toBeVisible();
+  const titleStageScale = await page.locator("[data-sticky-grid]").evaluate((grid) => {
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(grid).transform);
+    return Math.hypot(matrix.a, matrix.b);
+  });
+  expect(titleStageScale).toBeCloseTo(1, 2);
+
+  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.68);
   await page.waitForTimeout(150);
   const zoomedScale = await page.locator("[data-sticky-grid]").evaluate((grid) => {
     const matrix = new DOMMatrixReadOnly(getComputedStyle(grid).transform);
@@ -74,13 +86,15 @@ test("the sticky grid follows the upstream reveal zoom and reverse-scroll choreo
   await expect(page.getByTestId("sticky-grid-title")).toBeVisible();
   await expect(page.getByTestId("sticky-grid-description")).toBeVisible();
 
-  await page.evaluate((y) => window.scrollTo(0, y), scrollDistance * 0.15);
-  await page.waitForTimeout(300);
+  await page.evaluate((y) => window.scrollTo(0, y), 0);
+  await page.waitForTimeout(800);
   const reversedScale = await page.locator("[data-sticky-grid]").evaluate((grid) => {
     const matrix = new DOMMatrixReadOnly(getComputedStyle(grid).transform);
     return Math.hypot(matrix.a, matrix.b);
   });
   expect(reversedScale).toBeLessThan(1.05);
+  await expect(page.getByTestId("sticky-grid-hero")).toBeVisible();
+  await expect(page.getByTestId("sticky-grid-title")).not.toBeVisible();
   await expect(page.getByTestId("sticky-grid-description")).not.toBeVisible();
 });
 

@@ -18,6 +18,8 @@ export function JourneyIntro() {
   const [dayOneActive, setDayOneActive] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLUListElement>(null);
   const itemRefs = useRef<Array<HTMLLIElement | null>>([]);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -32,6 +34,8 @@ export function JourneyIntro() {
     state,
     rootRef,
     copyRef,
+    mainRef,
+    wrapperRef,
     gridRef,
     itemRefs,
     titleRef,
@@ -52,6 +56,8 @@ export function JourneyIntro() {
         />
         <StickyGridScene
           state={state}
+          mainRef={mainRef}
+          wrapperRef={wrapperRef}
           gridRef={gridRef}
           itemRefs={itemRefs}
           titleRef={titleRef}

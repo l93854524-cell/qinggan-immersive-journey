@@ -9,6 +9,8 @@ interface IntroTimelineOptions {
   state: IntroState;
   rootRef: RefObject<HTMLElement | null>;
   copyRef: RefObject<HTMLElement | null>;
+  mainRef: RefObject<HTMLElement | null>;
+  wrapperRef: RefObject<HTMLDivElement | null>;
   gridRef: RefObject<HTMLUListElement | null>;
   itemRefs: RefObject<Array<HTMLLIElement | null>>;
   titleRef: RefObject<HTMLHeadingElement | null>;
@@ -24,6 +26,8 @@ export function useIntroTimeline({
   state,
   rootRef,
   copyRef,
+  mainRef,
+  wrapperRef,
   gridRef,
   itemRefs,
   titleRef,
@@ -44,11 +48,12 @@ export function useIntroTimeline({
 
       try {
         const grid = gridRef.current;
+        const main = mainRef.current;
+        const wrapper = wrapperRef.current;
         const title = titleRef.current;
         const description = descriptionRef.current;
         const items = itemRefs.current.filter((item): item is HTMLLIElement => item !== null);
-        const track = rootRef.current?.querySelector<HTMLElement>("[data-intro-track]");
-        if (!grid || !title || !description || !track || items.length !== 12) {
+        if (!grid || !main || !wrapper || !title || !description || items.length !== 12) {
           throw new Error("Sticky grid is not ready");
         }
 
@@ -56,7 +61,29 @@ export function useIntroTimeline({
         items.forEach((item, index) => columns[index % 3].push(item));
 
         gsap.set(copyRef.current, { autoAlpha: 0, y: -12 });
-        gsap.set([title, description], { autoAlpha: 0 });
+        gsap.set(description, { autoAlpha: 0 });
+
+        gsap.from(wrapper, {
+          yPercent: -100,
+          ease: "none",
+          scrollTrigger: {
+            trigger: main,
+            start: "top bottom",
+            end: "top top",
+            scrub: true,
+          },
+        });
+
+        gsap.from(title, {
+          autoAlpha: 0,
+          duration: 0.7,
+          ease: "power1.out",
+          scrollTrigger: {
+            trigger: main,
+            start: "top 57%",
+            toggleActions: "play none none reset",
+          },
+        });
 
         const reveal = gsap.timeline();
         const viewportHeight = window.innerHeight;
@@ -91,8 +118,8 @@ export function useIntroTimeline({
 
         const timeline = gsap.timeline({
           scrollTrigger: {
-            trigger: track,
-            start: "top top",
+            trigger: main,
+            start: "top 25%",
             end: "bottom bottom",
             scrub: true,
             invalidateOnRefresh: true,
@@ -103,7 +130,7 @@ export function useIntroTimeline({
         timeline
           .add(reveal)
           .add(zoom, "-=0.6")
-          .to([title, description], { autoAlpha: 1, duration: 0.32, ease: "power1.inOut" }, "-=0.32");
+          .to(description, { autoAlpha: 1, duration: 0.32, ease: "power1.inOut" }, "-=0.32");
       } catch {
         onFailure();
       }
