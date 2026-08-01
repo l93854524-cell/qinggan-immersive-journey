@@ -24,6 +24,7 @@ export function ScenicWindows({ state, windowRefs, centerRef }: ScenicWindowsPro
           data-scene={scene.id}
           data-center-window={scene.role === "hero" ? "true" : undefined}
           data-window-index={index}
+          data-reveal-direction={index % 2 === 0 ? "top" : "bottom"}
           key={scene.id}
           style={scene.media?.type === "image" ? { backgroundImage: `url(${scene.media.src})` } : undefined}
         >

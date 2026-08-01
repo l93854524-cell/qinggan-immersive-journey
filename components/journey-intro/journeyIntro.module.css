@@ -4,15 +4,18 @@
   --sun: #f2b75c;
   position: relative;
   min-height: 100svh;
-  overflow: hidden;
+  overflow: visible;
   color: var(--ink);
   background: #d9ecf0;
 }
 
+.introTrack { position:relative; height:100svh; }
+.journey[data-intro-state="transitioning"] .introTrack { height:350svh; }
+
 .journey[data-intro-state="day-1-ready"] { overflow: visible; }
 .journey > section[data-active="false"] { display: none; }
 .journey > section[data-active="true"] { position: relative; z-index: 6; display: block; }
-.journey[data-intro-state="day-1-ready"] .scenicStage,
+.journey[data-intro-state="day-1-ready"] .introTrack,
 .journey[data-intro-state="day-1-ready"] .heroContent { display: none; }
 
 .scenicStage,
@@ -23,7 +26,10 @@
 }
 
 .scenicStage {
+  position:sticky;
   z-index: 1;
+  top:0;
+  height:100svh;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   background: #b9dce6;
@@ -207,6 +213,7 @@
 .dayOneFooter { bottom: clamp(1.5rem, 3vw, 3rem); }
 
 @media (max-width: 767px) {
+  .journey[data-intro-state="transitioning"] .introTrack { height:300svh; }
   .scenicStage { grid-template-columns: repeat(3, 1fr); }
   .scenicWindow[data-window-index="0"],
   .scenicWindow[data-window-index="4"] { display: none; }

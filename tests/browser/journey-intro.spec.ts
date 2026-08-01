@@ -1,14 +1,33 @@
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
-test("one click expands five scenes and enters Day 1 muted", async ({ page }) => {
+async function scrollIntroToDayOne(page: Page) {
+  await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>("[data-intro-track]")!.scrollHeight));
+  await expect(page.getByTestId("day-one-heading")).toBeVisible({ timeout: 4_000 });
+}
+
+test("one click hands control to scroll before entering Day 1", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "青甘大环线" })).toBeVisible();
   await expect(page.getByText("八天，走进真正的西北")).toBeVisible();
   await expect(page.getByTestId("scenic-window")).toHaveCount(5);
 
   await page.getByRole("button", { name: "开始旅程" }).click();
+  await page.waitForTimeout(4_000);
+  await expect(page.getByTestId("day-one-heading")).not.toBeVisible();
+  await expect(page.locator('[data-intro-state="transitioning"]')).toBeVisible();
+
+  const windows = page.getByTestId("scenic-window");
+  await expect(windows).toHaveCount(5);
+  await expect(windows.nth(0)).toHaveAttribute("data-reveal-direction", "top");
+  await expect(windows.nth(1)).toHaveAttribute("data-reveal-direction", "bottom");
+  await expect(windows.nth(2)).toHaveAttribute("data-reveal-direction", "top");
+  await expect(windows.nth(3)).toHaveAttribute("data-reveal-direction", "bottom");
+  await expect(windows.nth(4)).toHaveAttribute("data-reveal-direction", "top");
+  await expect(page.locator("[data-intro-transition-title]")).toHaveCount(0);
+
+  await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>("[data-intro-track]")!.scrollHeight));
   await expect(page.getByTestId("day-one-heading")).toBeVisible({ timeout: 4_000 });
-  await expect(page.getByTestId("day-one-heading")).toBeFocused();
   await expect(page.locator("#day-1").getByText("触碰画面，看看这一日的不同片段")).toBeVisible();
 });
 
@@ -17,7 +36,7 @@ test("mobile presents three visible scenic windows", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('[data-testid="scenic-window"]:visible')).toHaveCount(3);
   await page.getByRole("button", { name: "开始旅程" }).click();
-  await expect(page.getByTestId("day-one-heading")).toBeVisible({ timeout: 3_000 });
+  await scrollIntroToDayOne(page);
 });
 
 test("reduced motion reaches Day 1 without the split sequence", async ({ page }) => {
@@ -61,6 +80,7 @@ test("missing media uses explicit workstations and the three-role type system", 
 test("Embla photo rail previews, locks and supports arrow keys", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "开始旅程" }).click();
+  await scrollIntroToDayOne(page);
   const day = page.locator("#day-1");
   const rail = day.getByTestId("photo-rail");
   await expect(rail).toBeVisible();

@@ -1,8 +1,9 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { RefObject } from "react";
 import { useRef } from "react";
-import { selectIntroDuration, shouldAnimateIntro } from "./introDynamics.js";
+import { selectIntroPhase, shouldAnimateIntro } from "./introDynamics.js";
 import type { IntroState } from "./types";
 
 interface IntroTimelineOptions {
@@ -13,9 +14,10 @@ interface IntroTimelineOptions {
   centerRef: RefObject<HTMLElement | null>;
   onComplete: () => void;
   onFailure: () => void;
+  onDayOneActive: (active: boolean) => void;
 }
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export function useIntroTimeline({
   state,
@@ -25,6 +27,7 @@ export function useIntroTimeline({
   centerRef,
   onComplete,
   onFailure,
+  onDayOneActive,
 }: IntroTimelineOptions) {
   const settledRef = useRef(false);
 
@@ -59,29 +62,39 @@ export function useIntroTimeline({
         const sideWindows = visibleWindows.filter((item) => item !== center);
         const centerLeft = viewportWidth < 768 ? "33.333%" : "40%";
         const centerWidth = viewportWidth < 768 ? "33.334%" : "20%";
-        const duration = selectIntroDuration({ reducedMotion, viewportWidth });
-        const exitDuration = viewportWidth < 768 ? 0.2 : 0.75;
+        const track = rootRef.current?.querySelector<HTMLElement>("[data-intro-track]");
+        if (!track) throw new Error("Intro scroll track is not ready");
 
         const timeline = gsap.timeline({
-          defaults: { ease: "power3.inOut" },
-          onComplete: () => settle(onComplete),
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: track,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: true,
+            invalidateOnRefresh: true,
+            onUpdate: ({ progress }) => onDayOneActive(selectIntroPhase(progress).kind === "complete"),
+          },
         });
 
+        gsap.set(copy, { autoAlpha: 0, y: -12 });
+        visibleWindows.forEach((item, index) => {
+          const fromTop = Number(item.dataset.windowIndex) % 2 === 0;
+          timeline.fromTo(
+            item,
+            { autoAlpha: 0, clipPath: fromTop ? "inset(0 0 100% 0)" : "inset(100% 0 0 0)" },
+            { autoAlpha: 1, clipPath: "inset(0 0 0 0)", duration: 1 },
+            index * 0.8,
+          );
+        });
         timeline
-          .to(copy, { autoAlpha: 0, y: -12, duration: 0.35 }, 0)
-          .fromTo(
-            visibleWindows,
-            { autoAlpha: 0, clipPath: "inset(0 49% 0 49%)", scale: 1.06 },
-            { autoAlpha: 1, clipPath: "inset(0 0% 0 0%)", scale: 1, duration: 1.2, stagger: { each: 0.07, from: "center" } },
-            0.25,
-          )
-          .set(center, { position: "absolute", left: centerLeft, top: 0, width: centerWidth, height: "100%", zIndex: 3 }, 2.15)
-          .to(sideWindows, { autoAlpha: 0, scale: 0.96, duration: exitDuration }, 2.15)
-          .to(center, { left: 0, width: "100%", duration: Math.max(0.2, duration - 2.15) }, 2.15);
+          .set(center, { position: "absolute", left: centerLeft, top: 0, width: centerWidth, height: "100%", zIndex: 3 }, 4.2)
+          .to(sideWindows, { autoAlpha: 0, scale: 0.97, duration: 2 }, 4.2)
+          .to(center, { left: 0, width: "100%", duration: 2.8 }, 4.2);
       } catch {
         settle(onFailure);
       }
     },
-    { scope: rootRef, dependencies: [state, onComplete, onFailure] },
+    { scope: rootRef, dependencies: [state, onComplete, onFailure, onDayOneActive] },
   );
 }
