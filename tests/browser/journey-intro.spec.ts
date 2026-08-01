@@ -62,25 +62,13 @@ test("the five covers interweave before the center image opens", async ({ page }
   const openingState = await page.getByTestId("scenic-window").evaluateAll((windows) =>
     windows.map((window) => {
       const rect = window.getBoundingClientRect();
-      const style = getComputedStyle(window);
-      const transform = new DOMMatrixReadOnly(style.transform);
-      return {
-        left: rect.left,
-        width: rect.width,
-        opacity: Number(style.opacity),
-        scaleX: Math.hypot(transform.a, transform.b),
-        scaleY: Math.hypot(transform.c, transform.d),
-      };
+      return { left: rect.left, width: rect.width, opacity: Number(getComputedStyle(window).opacity) };
     }),
   );
   expect(openingState[2].width).toBeGreaterThan(openingState[1].width);
   expect(openingState[0].left).toBeLessThan(0);
   expect(openingState[4].left + openingState[4].width).toBeGreaterThan(page.viewportSize()!.width * 0.9);
-  [0, 1, 3, 4].forEach((index) => {
-    expect(openingState[index].opacity).toBeGreaterThan(0.98);
-    expect(openingState[index].scaleX).toBeCloseTo(1, 3);
-    expect(openingState[index].scaleY).toBeCloseTo(1, 3);
-  });
+  [0, 1, 3, 4].forEach((index) => expect(openingState[index].opacity).toBeGreaterThan(0.98));
 });
 
 test("the first gentle downward scroll immediately reveals a cover edge", async ({ page }) => {

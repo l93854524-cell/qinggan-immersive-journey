@@ -95,6 +95,7 @@ export function useIntroTimeline({
           .set(center, { position: "absolute", left: centerLeft, top: 0, width: centerWidth, height: "100%", zIndex: 3 }, 1.55)
           .to(sideWindows, {
             xPercent: (index, item: HTMLElement) => Number(item.dataset.windowIndex) < 2 ? -180 : 180,
+            scale: 0.94,
             duration: 2.6,
             ease: "power3.inOut",
           }, 1.55)
