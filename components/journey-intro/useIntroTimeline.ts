@@ -82,8 +82,8 @@ export function useIntroTimeline({
           const fromTop = Number(item.dataset.windowIndex) % 2 === 0;
           timeline.fromTo(
             item,
-            { autoAlpha: 0, clipPath: fromTop ? "inset(0 0 100% 0)" : "inset(100% 0 0 0)" },
-            { autoAlpha: 1, clipPath: "inset(0 0 0 0)", duration: 1 },
+            { autoAlpha: 0, yPercent: fromTop ? -105 : 105, clipPath: fromTop ? "inset(0 0 100% 0)" : "inset(100% 0 0 0)" },
+            { autoAlpha: 1, yPercent: 0, clipPath: "inset(0 0 0 0)", duration: 1 },
             index * 0.8,
           );
         });

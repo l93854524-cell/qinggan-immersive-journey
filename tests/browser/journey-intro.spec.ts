@@ -26,6 +26,13 @@ test("one click hands control to scroll before entering Day 1", async ({ page })
   await expect(windows.nth(4)).toHaveAttribute("data-reveal-direction", "top");
   await expect(page.locator("[data-intro-transition-title]")).toHaveCount(0);
 
+  const entryOffsets = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('[data-testid="scenic-window"]')).map((window) => window.getBoundingClientRect().top));
+  expect(entryOffsets[0]).toBeLessThan(-100);
+  expect(entryOffsets[1]).toBeGreaterThan(100);
+  expect(entryOffsets[2]).toBeLessThan(-100);
+  expect(entryOffsets[3]).toBeGreaterThan(100);
+  expect(entryOffsets[4]).toBeLessThan(-100);
+
   await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>("[data-intro-track]")!.scrollHeight));
   await expect(page.getByTestId("day-one-heading")).toBeVisible({ timeout: 4_000 });
   await expect(page.locator("#day-1").getByText("触碰画面，看看这一日的不同片段")).toBeVisible();
