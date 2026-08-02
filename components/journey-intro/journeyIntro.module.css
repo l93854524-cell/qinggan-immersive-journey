@@ -4,40 +4,26 @@
   --sun: #f2b75c;
   position: relative;
   min-height: 100svh;
-  overflow: hidden;
+  overflow: visible;
   color: var(--ink);
-  background: #d9ecf0;
+  background: #fafafa;
 }
+
+.introTrack { position:relative; height:100svh; background: #fafafa; }
+.journey[data-intro-state="transitioning"] .introTrack { height:auto; }
 
 .journey[data-intro-state="day-1-ready"] { overflow: visible; }
 .journey > section[data-active="false"] { display: none; }
 .journey > section[data-active="true"] { position: relative; z-index: 6; display: block; }
-.journey[data-intro-state="day-1-ready"] .scenicStage,
+.journey[data-intro-state="day-1-ready"] .introTrack,
 .journey[data-intro-state="day-1-ready"] .heroContent { display: none; }
 
-.scenicStage,
 .dayOne {
   position: absolute;
   inset: 0;
   min-height: 100svh;
 }
 
-.scenicStage {
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  background: #b9dce6;
-}
-
-.scenicWindow {
-  position: relative;
-  overflow: hidden;
-  min-width: 0;
-  background-position: center;
-  background-size: cover;
-}
-
-.scenicWindow::before,
 .dayOneBackdrop::before {
   position: absolute;
   inset: 0;
@@ -46,45 +32,113 @@
     linear-gradient(168deg, transparent 0 54%, rgba(42, 84, 91, 0.34) 54.3% 61%, transparent 61.3%),
     linear-gradient(14deg, rgba(255, 248, 224, 0.15), rgba(20, 91, 111, 0.14));
 }
-.sceneVideo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-
-.grassland { background: linear-gradient(180deg, #c6e7f2 0 46%, #d7e3c1 46% 70%, #7fa46e 100%); }
-.desert { background: linear-gradient(180deg, #c9e7ed 0 42%, #f2d193 42% 72%, #c9844e 100%); }
-.hero { background: linear-gradient(180deg, #a8dbed 0 42%, #f8e9bf 42% 68%, #83ad73 68% 79%, #536b65 79%); }
-.lake { background: linear-gradient(180deg, #a4d9ef 0 45%, #83c9df 45% 70%, #e9ddad 70% 100%); }
-.culture { background: linear-gradient(180deg, #b9deec 0 43%, #f1c484 43% 63%, #bd7048 63% 100%); }
-
-.scenicStage[data-state="idle"] .scenicWindow:not([data-center-window="true"]) {
-  opacity: 0;
-}
-
-.scenicStage[data-state="idle"] .scenicWindow[data-center-window="true"] {
+.stickyGridStage {
   position: absolute;
   inset: 0;
+  z-index: 1;
+  min-height: 100svh;
+  background: #fafafa;
 }
 
-.scenicStage[data-state="transitioning"] .sceneLabel {
-  opacity: 0.82;
-  transition: opacity 500ms ease 900ms;
+.stickyGridStage[data-state="transitioning"] {
+  position: relative;
 }
 
-.sceneLabel {
-  position: absolute;
-  bottom: 2rem;
-  left: 50%;
-  color: white;
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
-  opacity: 0;
-  transform: translateX(-50%);
-  white-space: nowrap;
+.stickyGridHero {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100svh;
+  margin: 0;
+  overflow: hidden;
 }
 
-.softVeil {
-  position: absolute;
-  inset: 0;
+.stickyGridHeroImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stickyGridMain {
+  position: relative;
+  z-index: 0;
+  height: 425svh;
+}
+
+.stickyGridWrapper {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: 0 calc(24 / 1440 * 100vw);
+  overflow: hidden;
+  will-change: transform;
+}
+
+.stickyGridStage[data-state="idle"] .stickyGridMain { display: none; }
+
+.stickyGridContent {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100svh;
+  text-align: center;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(251, 248, 241, 0.45), transparent 38% 66%, rgba(255, 242, 211, 0.26));
+}
+
+.stickyGridTitle {
+  width: min(calc(924 / 1440 * 100vw), 92vw);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, calc(104 / 1440 * 100vw), 7.5rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: .04em;
+}
+
+.stickyGridDescription {
+  width: min(calc(455 / 1440 * 100vw), 86vw);
+  margin: 1.5rem 0 0;
+  font-size: clamp(.78rem, calc(14 / 1440 * 100vw), 1rem);
+  line-height: 1.6;
+  letter-spacing: .16em;
+}
+
+.stickyGallery {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(736 / 1440 * 100vw);
+  transform: translate3d(-50%, -50%, 0);
+}
+
+.stickyGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: calc(32 / 1440 * 100vw);
+  row-gap: calc(40 / 1440 * 100vw);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  will-change: transform;
+}
+
+.stickyGridItem {
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.stickyGridImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .heroContent {
@@ -207,9 +261,9 @@
 .dayOneFooter { bottom: clamp(1.5rem, 3vw, 3rem); }
 
 @media (max-width: 767px) {
-  .scenicStage { grid-template-columns: repeat(3, 1fr); }
-  .scenicWindow[data-window-index="0"],
-  .scenicWindow[data-window-index="4"] { display: none; }
+  .journey[data-intro-state="transitioning"] .introTrack { height:auto; }
+  .stickyGallery { width: min(82vw, 34rem); }
+  .stickyGrid { column-gap: 3vw; row-gap: 3.6vw; }
   .heroContent { padding: 1.25rem; }
   .heroTitleGroup h1 { font-size: clamp(3.2rem, 17vw, 5.4rem); letter-spacing: 0.02em; }
   .subtitle { font-size: .9rem; letter-spacing: .15em; }

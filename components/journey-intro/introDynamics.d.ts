@@ -7,3 +7,7 @@ export function shouldAnimateIntro(options: {
   reducedMotion: boolean;
   animationReady: boolean;
 }): boolean;
+export function selectIntroPhase(progress: number):
+  | { kind: "windows"; visibleCount: number }
+  | { kind: "expanding"; progress: number }
+  | { kind: "complete" };

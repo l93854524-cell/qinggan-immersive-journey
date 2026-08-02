@@ -1,87 +1,140 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { RefObject } from "react";
-import { useRef } from "react";
-import { selectIntroDuration, shouldAnimateIntro } from "./introDynamics.js";
+import { selectIntroPhase, shouldAnimateIntro } from "./introDynamics.js";
 import type { IntroState } from "./types";
 
 interface IntroTimelineOptions {
   state: IntroState;
   rootRef: RefObject<HTMLElement | null>;
   copyRef: RefObject<HTMLElement | null>;
-  windowRefs: RefObject<Array<HTMLElement | null>>;
-  centerRef: RefObject<HTMLElement | null>;
+  mainRef: RefObject<HTMLElement | null>;
+  wrapperRef: RefObject<HTMLDivElement | null>;
+  gridRef: RefObject<HTMLUListElement | null>;
+  itemRefs: RefObject<Array<HTMLLIElement | null>>;
+  titleRef: RefObject<HTMLHeadingElement | null>;
+  descriptionRef: RefObject<HTMLParagraphElement | null>;
   onComplete: () => void;
   onFailure: () => void;
+  onDayOneActive: (active: boolean) => void;
 }
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export function useIntroTimeline({
   state,
   rootRef,
   copyRef,
-  windowRefs,
-  centerRef,
+  mainRef,
+  wrapperRef,
+  gridRef,
+  itemRefs,
+  titleRef,
+  descriptionRef,
   onComplete,
   onFailure,
+  onDayOneActive,
 }: IntroTimelineOptions) {
-  const settledRef = useRef(false);
-
   useGSAP(
     () => {
       if (state !== "transitioning") return;
 
-      settledRef.current = false;
-      const settle = (callback: () => void) => {
-        if (settledRef.current) return;
-        settledRef.current = true;
-        callback();
-      };
-
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const viewportWidth = window.innerWidth;
-      const animate = shouldAnimateIntro({ reducedMotion, animationReady: true });
-
-      if (!animate) {
-        requestAnimationFrame(() => settle(onComplete));
+      if (!shouldAnimateIntro({ reducedMotion, animationReady: true })) {
+        requestAnimationFrame(onComplete);
         return;
       }
 
       try {
-        const windows = windowRefs.current.filter((item): item is HTMLElement => item !== null);
-        const center = centerRef.current;
-        const copy = copyRef.current;
-        if (!center || windows.length !== 5) throw new Error("Intro windows are not ready");
+        const grid = gridRef.current;
+        const main = mainRef.current;
+        const wrapper = wrapperRef.current;
+        const title = titleRef.current;
+        const description = descriptionRef.current;
+        const items = itemRefs.current.filter((item): item is HTMLLIElement => item !== null);
+        if (!grid || !main || !wrapper || !title || !description || items.length !== 12) {
+          throw new Error("Sticky grid is not ready");
+        }
 
-        const visibleIndices = viewportWidth < 768 ? [1, 2, 3] : [0, 1, 2, 3, 4];
-        const visibleWindows = visibleIndices.map((index) => windows[index]);
-        const sideWindows = visibleWindows.filter((item) => item !== center);
-        const centerLeft = viewportWidth < 768 ? "33.333%" : "40%";
-        const centerWidth = viewportWidth < 768 ? "33.334%" : "20%";
-        const duration = selectIntroDuration({ reducedMotion, viewportWidth });
-        const exitDuration = viewportWidth < 768 ? 0.2 : 0.75;
+        const columns = Array.from({ length: 3 }, () => [] as HTMLLIElement[]);
+        items.forEach((item, index) => columns[index % 3].push(item));
+
+        gsap.set(copyRef.current, { autoAlpha: 0, y: -12 });
+        gsap.set(description, { autoAlpha: 0 });
+
+        gsap.from(wrapper, {
+          yPercent: -100,
+          ease: "none",
+          scrollTrigger: {
+            trigger: main,
+            start: "top bottom",
+            end: "top top",
+            scrub: true,
+          },
+        });
+
+        gsap.from(title, {
+          autoAlpha: 0,
+          duration: 0.7,
+          ease: "power1.out",
+          scrollTrigger: {
+            trigger: main,
+            start: "top 57%",
+            toggleActions: "play none none reset",
+          },
+        });
+
+        const reveal = gsap.timeline();
+        const viewportHeight = window.innerHeight;
+        const distance = viewportHeight - (viewportHeight - grid.offsetHeight) / 2;
+        columns.forEach((column, columnIndex) => {
+          const fromTop = columnIndex % 2 === 0;
+          reveal.from(
+            column,
+            {
+              y: distance * (fromTop ? -1 : 1),
+              stagger: { each: 0.06, from: fromTop ? "end" : "start" },
+              ease: "power1.inOut",
+            },
+            "grid-reveal",
+          );
+        });
+
+        const zoom = gsap.timeline({ defaults: { duration: 1, ease: "power3.inOut" } });
+        zoom
+          .to(grid, { scale: 2.05 })
+          .to(columns[0], { xPercent: -40 }, "<")
+          .to(columns[2], { xPercent: 40 }, "<")
+          .to(
+            columns[1],
+            {
+              yPercent: (index) => (index < Math.floor(columns[1].length / 2) ? -1 : 1) * 40,
+              duration: 0.5,
+              ease: "power1.inOut",
+            },
+            "-=0.5",
+          );
 
         const timeline = gsap.timeline({
-          defaults: { ease: "power3.inOut" },
-          onComplete: () => settle(onComplete),
+          scrollTrigger: {
+            trigger: main,
+            start: "top 25%",
+            end: "bottom bottom",
+            scrub: true,
+            invalidateOnRefresh: true,
+            onUpdate: ({ progress }) => onDayOneActive(selectIntroPhase(progress).kind === "complete"),
+          },
         });
 
         timeline
-          .to(copy, { autoAlpha: 0, y: -12, duration: 0.35 }, 0)
-          .fromTo(
-            visibleWindows,
-            { autoAlpha: 0, clipPath: "inset(0 49% 0 49%)", scale: 1.06 },
-            { autoAlpha: 1, clipPath: "inset(0 0% 0 0%)", scale: 1, duration: 1.2, stagger: { each: 0.07, from: "center" } },
-            0.25,
-          )
-          .set(center, { position: "absolute", left: centerLeft, top: 0, width: centerWidth, height: "100%", zIndex: 3 }, 2.15)
-          .to(sideWindows, { autoAlpha: 0, scale: 0.96, duration: exitDuration }, 2.15)
-          .to(center, { left: 0, width: "100%", duration: Math.max(0.2, duration - 2.15) }, 2.15);
+          .add(reveal)
+          .add(zoom, "-=0.6")
+          .to(description, { autoAlpha: 1, duration: 0.32, ease: "power1.inOut" }, "-=0.32");
       } catch {
-        settle(onFailure);
+        onFailure();
       }
     },
-    { scope: rootRef, dependencies: [state, onComplete, onFailure] },
+    { scope: rootRef, dependencies: [state, onComplete, onFailure, onDayOneActive] },
   );
 }
