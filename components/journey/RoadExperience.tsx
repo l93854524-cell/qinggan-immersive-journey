@@ -46,6 +46,7 @@ export function RoadWindow({ id, need }: { id: string; need: string }) {
     return () => context.revert();
   }, []);
   return <section ref={root} data-road-action="road-window" data-open-source="parallax-background" className={styles.roadWindow} aria-label="车窗掠景过场">
+    <header className={styles.roadWindowHeading}><span>ON THE ROAD</span><strong>{id}</strong><p>{need}</p></header>
     {["远景层", "近景层", "路面层"].map((layer, index) => <div data-parallax-layer className={styles[`roadLayer${index}`]} key={layer}><MediaWorkstation label={`${id} · ${layer}`} need={`${need}的${layer}真实影像`} use="随滚动横向掠过，连接前后章节" composition="横向宽幅；三个距离层必须来自同一路段或可连续剪辑的真实素材" /></div>)}
   </section>;
 }

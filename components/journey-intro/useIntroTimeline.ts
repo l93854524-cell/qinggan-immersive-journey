@@ -2,47 +2,48 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { RefObject } from "react";
-import { selectIntroPhase, shouldAnimateIntro } from "./introDynamics.js";
-import type { IntroState } from "./types";
 
 interface IntroTimelineOptions {
-  state: IntroState;
   rootRef: RefObject<HTMLElement | null>;
+  gatewayRef: RefObject<HTMLElement | null>;
   copyRef: RefObject<HTMLElement | null>;
+  foregroundRef: RefObject<HTMLImageElement | null>;
+  backdropRef: RefObject<HTMLImageElement | null>;
   mainRef: RefObject<HTMLElement | null>;
   wrapperRef: RefObject<HTMLDivElement | null>;
   gridRef: RefObject<HTMLUListElement | null>;
   itemRefs: RefObject<Array<HTMLLIElement | null>>;
   titleRef: RefObject<HTMLHeadingElement | null>;
   descriptionRef: RefObject<HTMLParagraphElement | null>;
-  onComplete: () => void;
-  onFailure: () => void;
-  onDayOneActive: (active: boolean) => void;
 }
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export function useIntroTimeline({
-  state,
   rootRef,
+  gatewayRef,
   copyRef,
+  foregroundRef,
+  backdropRef,
   mainRef,
   wrapperRef,
   gridRef,
   itemRefs,
   titleRef,
   descriptionRef,
-  onComplete,
-  onFailure,
-  onDayOneActive,
 }: IntroTimelineOptions) {
   useGSAP(
     () => {
-      if (state !== "transitioning") return;
-
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!shouldAnimateIntro({ reducedMotion, animationReady: true })) {
-        requestAnimationFrame(onComplete);
+      const gateway = gatewayRef.current;
+      const foreground = foregroundRef.current;
+      const backdrop = backdropRef.current;
+      const copy = copyRef.current;
+      if (!gateway || !foreground || !backdrop || !copy) return;
+
+      if (reducedMotion) {
+        gsap.set([foreground, copy], { autoAlpha: 0 });
+        gsap.set(backdrop, { scale: 1 });
         return;
       }
 
@@ -60,8 +61,41 @@ export function useIntroTimeline({
         const columns = Array.from({ length: 3 }, () => [] as HTMLLIElement[]);
         items.forEach((item, index) => columns[index % 3].push(item));
 
-        gsap.set(copyRef.current, { autoAlpha: 0, y: -12 });
-        gsap.set(description, { autoAlpha: 0 });
+        const content = title.parentElement;
+        if (!content) throw new Error("Sticky grid content is not ready");
+        const titleOffsetY = ((content.offsetHeight - title.offsetHeight) / 2 / content.offsetHeight) * 100;
+        const descriptionRestY = title.offsetHeight * titleOffsetY / 100;
+        gsap.set(title, { yPercent: titleOffsetY });
+        gsap.set(description, { autoAlpha: 0, y: descriptionRestY + 16, pointerEvents: "none" });
+
+        const toggleContent = (isVisible: boolean) => {
+          gsap.timeline({ defaults: { overwrite: true } })
+            .to(
+              description,
+              {
+                autoAlpha: isVisible ? 1 : 0,
+                y: isVisible ? descriptionRestY : descriptionRestY + 16,
+                duration: 0.45,
+                ease: isVisible ? "back.out(1.35)" : "power1.out",
+                pointerEvents: isVisible ? "auto" : "none",
+              },
+              0,
+            );
+        };
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: gateway,
+              start: "top top",
+              end: "bottom bottom",
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          })
+          .to(copy, { autoAlpha: 0, yPercent: -8, duration: 0.22, ease: "power1.out" }, 0)
+          .to(backdrop, { scale: 1.06, duration: 1, ease: "none" }, 0)
+          .to(foreground, { scale: 4, transformOrigin: "55% 55%", duration: 1, ease: "none" }, 0)
+          .to(foreground, { autoAlpha: 0, duration: 0.12, ease: "none" }, 0.88);
 
         gsap.from(wrapper, {
           yPercent: -100,
@@ -85,15 +119,26 @@ export function useIntroTimeline({
           },
         });
 
-        const reveal = gsap.timeline();
         const viewportHeight = window.innerHeight;
-        const distance = viewportHeight - (viewportHeight - grid.offsetHeight) / 2;
+        const distance = (viewportHeight - (viewportHeight - grid.offsetHeight) / 2) * 1.2;
+        const timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: main,
+            start: "top 25%",
+            end: "bottom bottom",
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        });
+
         columns.forEach((column, columnIndex) => {
           const fromTop = columnIndex % 2 === 0;
-          reveal.from(
+          const entranceDistance = distance * (fromTop ? -1 : 1.12);
+          gsap.set(column, { y: entranceDistance });
+          timeline.to(
             column,
             {
-              y: distance * (fromTop ? -1 : 1),
+              y: 0,
               stagger: { each: 0.06, from: fromTop ? "end" : "start" },
               ease: "power1.inOut",
             },
@@ -101,11 +146,10 @@ export function useIntroTimeline({
           );
         });
 
-        const zoom = gsap.timeline({ defaults: { duration: 1, ease: "power3.inOut" } });
-        zoom
-          .to(grid, { scale: 2.05 })
-          .to(columns[0], { xPercent: -40 }, "<")
-          .to(columns[2], { xPercent: 40 }, "<")
+        timeline
+          .to(grid, { scale: 2.05, duration: 1, ease: "power3.inOut" }, "-=0.6")
+          .to(columns[0], { xPercent: -40, duration: 1, ease: "power3.inOut" }, "<")
+          .to(columns[2], { xPercent: 40, duration: 1, ease: "power3.inOut" }, "<")
           .to(
             columns[1],
             {
@@ -114,27 +158,15 @@ export function useIntroTimeline({
               ease: "power1.inOut",
             },
             "-=0.5",
+          )
+          .call(
+            () => toggleContent((timeline.scrollTrigger?.direction ?? 1) === 1),
+            [],
+            "-=0.32",
           );
 
-        const timeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: main,
-            start: "top 25%",
-            end: "bottom bottom",
-            scrub: true,
-            invalidateOnRefresh: true,
-            onUpdate: ({ progress }) => onDayOneActive(selectIntroPhase(progress).kind === "complete"),
-          },
-        });
-
-        timeline
-          .add(reveal)
-          .add(zoom, "-=0.6")
-          .to(description, { autoAlpha: 1, duration: 0.32, ease: "power1.inOut" }, "-=0.32");
-      } catch {
-        onFailure();
-      }
+      } catch {}
     },
-    { scope: rootRef, dependencies: [state, onComplete, onFailure, onDayOneActive] },
+    { scope: rootRef },
   );
 }

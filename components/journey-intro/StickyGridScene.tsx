@@ -16,9 +16,6 @@ interface StickyGridSceneProps {
 export function StickyGridScene({ state, mainRef, wrapperRef, gridRef, itemRefs, titleRef, descriptionRef }: StickyGridSceneProps) {
   return (
     <section className={styles.stickyGridStage} data-state={state} aria-label="青甘大环线影像序章">
-      <figure className={styles.stickyGridHero} data-testid="sticky-grid-hero">
-        <img className={styles.stickyGridHeroImage} src="/media/sticky-grid/06.png" alt="七彩丹霞日落" />
-      </figure>
       <section ref={mainRef} className={styles.stickyGridMain} data-sticky-main>
         <div ref={wrapperRef} className={styles.stickyGridWrapper} data-sticky-wrapper>
           <div className={styles.stickyGridContent}>

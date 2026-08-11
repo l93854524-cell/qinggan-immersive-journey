@@ -14,6 +14,10 @@ export function useJourneyCinema(rootRef: RefObject<HTMLElement | null>) {
 
     let disposed = false;
     let context: gsap.Context | undefined;
+    const resizeObserver = new ResizeObserver(() => {
+      if (root.getBoundingClientRect().height > 0) ScrollTrigger.refresh();
+    });
+    resizeObserver.observe(root);
     void import("splitting").then(({ default: Splitting }) => {
       if (disposed) return;
       context = gsap.context(() => {
@@ -51,7 +55,7 @@ export function useJourneyCinema(rootRef: RefObject<HTMLElement | null>) {
       }, root);
     });
 
-    return () => { disposed = true; context?.revert(); };
+    return () => { disposed = true; resizeObserver.disconnect(); context?.revert(); };
   }, [rootRef]);
 }
 
@@ -65,7 +69,7 @@ export function useDualDayTransition(sectionRef: RefObject<HTMLElement | null>, 
       trigger: section,
       start: "top top",
       end: "bottom bottom",
-      onUpdate: (self) => setIndex(self.progress < .5 ? 0 : 1),
+      onUpdate: (self) => setIndex(self.progress < .42 ? 0 : 1),
     });
     return () => trigger.kill();
   }, [count, sectionRef]);

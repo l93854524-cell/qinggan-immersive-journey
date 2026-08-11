@@ -46,6 +46,9 @@ function JourneyChapter({ items, index, headingRef }: { items: readonly JourneyD
   return <section ref={sectionRef} id={`day-${items[0].day}`} data-cinema-frame data-road-action={items.length > 1 ? "cinematic-handoff" : undefined} data-dual-day={items.length > 1 || undefined} data-active-day={item.day} data-selected-moment={activeMoment} className={`${styles.cinemaFrame} ${styles[item.tone]}`}>
     {items.slice(1).map((day) => <span className={styles.dayAnchor} id={`day-${day.day}`} key={day.day} />)}
     <div className={styles.cinemaSticky}>
+      {items.length > 1 && <div data-dual-day-signal className={styles.dualDaySignal} aria-label={`Day ${items[0].day} 到 Day ${items[1].day}`}>
+        {items.map((day, dayIndex) => <span data-current={dayIndex === activeDayIndex || undefined} key={day.day}>DAY {String(day.day).padStart(2, "0")}</span>)}
+      </div>}
       <div data-cinema-media className={`${styles.cinemaMedia} ${styles[`moment${activeMoment}`]}`} role="img" aria-label={`${item.media.alt}：${item.moments[activeMoment].alt}`} style={mediaStyle}>
         {item.media.video && <video className={styles.chapterVideo} src={item.media.video} poster={item.media.image ?? undefined} muted loop playsInline autoPlay />}
         {!item.media.image && !item.media.video && <MediaWorkstation testId={index === 0 ? "hero-media-workstation" : undefined} label={`DAY ${String(item.day).padStart(2, "0")} · 主画面`} need={item.day === 1 ? `兰州抵达：${item.moments[activeMoment].label}` : `${item.place}：${item.moments[activeMoment].label}`} use="这一日的全屏叙事主画面，并与底部缩略图选择同步" composition="16:9 横幅；人物或地标避开左侧文字区；保留景深与前进方向" kind="video" />}
